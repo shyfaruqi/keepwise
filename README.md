@@ -6,12 +6,12 @@
 
 ---
 
-Keepwise is a free, open source phone app for iPhone and Android. You enter your bills,
+Keepwise is a free, open source app for iPhone, Android, Windows and the web. You enter your bills,
 credit cards, loans and paychecks once. Then, whenever you type in what's in your bank
 account, Keepwise looks ahead, finds the tightest point before money comes in, and tells you
 one number: **how much is safe to use today.**
 
-## What it will do
+## What it does
 
 - **Safe to use:** one clear number, plus what to keep and by which date.
 - **Any pay schedule:** weekly, every two weeks, twice a month, monthly or one-off, for
@@ -26,17 +26,31 @@ one number: **how much is safe to use today.**
   Google Drive. No Keepwise account, no Keepwise server.
 - **Bank linking (optional, later):** for people who want balances filled in automatically.
 
+- **Backup and Excel:** save a backup file and an Excel workbook (Summary, Bills, Cards,
+  Card payments, Paychecks, Savings, History) to iCloud Drive, Google Drive or your PC.
+
 ## Status
 
-Early planning. The first release targets iPhone and Android. A web version and browser
-extension may follow.
+Version 0.1, the first working build. See [docs/BUILDING.md](docs/BUILDING.md) to get the
+Android app, the Windows installer or the web version from the cloud builds.
 
 ## Tech
 
-- React Native with Expo (TypeScript), one codebase for iPhone and Android
-- SQLite on the device
-- Backup to iCloud (iPhone) or Google Drive (Android)
+- React Native with Expo (TypeScript): one codebase for iPhone, Android and web
+- Windows desktop: the web build wrapped with [Tauri](https://tauri.app) (small installer, uses
+  the Edge WebView2 already on Windows)
+- The forecast engine (`src/core`) is plain TypeScript with unit tests, shared by every platform
+- Data is stored on the device; backups are a JSON file plus an Excel workbook
 - Optional bank link later: a small ASP.NET Core service with Plaid
+
+## Run it yourself
+
+```bash
+npm install
+npm run web          # in a browser
+npm test             # forecast engine tests
+npm run desktop:dev  # Windows desktop window (needs Rust)
+```
 
 ## Contributing
 
