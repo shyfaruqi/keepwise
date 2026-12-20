@@ -1,0 +1,30 @@
+name: Build iPhone app (EAS)
+
+# iPhone apps must be signed by Apple, so this uses Expo's cloud build service (EAS).
+# One-time setup: an Apple Developer account ($99/yr), an Expo account,
+# run `npx eas-cli init` once, and add an EXPO_TOKEN repository secret.
+on:
+  workflow_dispatch:
+
+jobs:
+  ios:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Check for Expo token
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then
+            echo "::error::Add an EXPO_TOKEN repository secret first. See docs/BUILDING.md."
+            exit 1
+          fi
+      - run: npm ci
+      - name: Start the iPhone build on EAS
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: npx eas-cli@latest build --platform ios --profile preview --non-interactive --no-wait
