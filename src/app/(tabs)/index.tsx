@@ -11,7 +11,7 @@ import { Btn, Card, H2, IconBtn, Note, Row, Screen, T, useWide } from '../../ui/
 import { C, money } from '../../ui/theme';
 
 export default function Today() {
-  const { data, forecast: f, toggleDemo, update, todayISO, demo } = useStore();
+  const { data, forecast: f, toggleDemo, update, todayISO, demo, portfolio } = useStore();
   const wide = useWide();
 
   const share = () => router.push('/share');
@@ -23,6 +23,23 @@ export default function Today() {
   const scale = Math.max(1, f.safeToUse + reserved + held);
   const hasBalance = data.ledger.some((e) => e.kind === 'balance') || data.balance.amount !== 0;
   const count = data.bills.length + data.cards.length + data.loans.length + data.oneTimes.length;
+  const pendingCount = data.payments.filter((p) => !p.cleared).length;
+  const overdue = f.events.filter((e) => e.overdue);
+  const attention = !!(pendingCount || overdue.length) && (
+    <Card pad={12}>
+      <H2>Needs attention</H2>
+      {!!pendingCount && (
+        <Row
+          label={'Awaiting clearance · ' + pendingCount}
+          amount={money(f.pending)}
+          onPress={() => router.push('/update-balance')}
+        />
+      )}
+      {overdue.map((e) => (
+        <KeepRow key={e.key} e={e} />
+      ))}
+    </Card>
+  );
   const header = wide ? (
     <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
       <View>
@@ -57,6 +74,13 @@ export default function Today() {
     return (
       <Screen maxWidth={560}>
         {header}
+        {portfolio.accounts.length > 1 && (
+          <Btn
+            kind="secondary"
+            title={(data.accountName ?? 'Checking') + ' · Switch account'}
+            onPress={() => router.push('/accounts')}
+          />
+        )}
         <T size={28} weight="bold">
           Set up your plan
         </T>
@@ -181,9 +205,11 @@ export default function Today() {
           Nothing due before then.
         </T>
       ) : null}
-      {f.keepItems.map((e) => (
-        <KeepRow key={e.key} e={e} />
-      ))}
+      {f.keepItems
+        .filter((e) => !e.overdue)
+        .map((e) => (
+          <KeepRow key={e.key} e={e} />
+        ))}
       <Btn title="Add bill" kind="secondary" icon="plus" onPress={addBill} />
       <View style={{ height: 8 }} />
       <Btn
@@ -224,15 +250,16 @@ export default function Today() {
         {header}
         {shortfall}
         <View style={{ flexDirection: 'row', gap: 20, alignItems: 'flex-start' }}>
-          <View style={{ width: '41%', gap: 16 }}>
+          <View style={{ width: '40%', minWidth: 315, gap: 16 }}>
             {safeCard}
+            {attention}
             {keepCard}
           </View>
           <View style={{ flex: 1, gap: 16, minWidth: 0 }}>
             {ahead}
-            <View style={{ flexDirection: 'row', gap: 12 }}>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
               {f.periods.slice(0, 3).map((p) => (
-                <Card key={p.start} pad={14} style={{ flex: 1, minWidth: 0 }}>
+                <Card key={p.start} pad={14} style={{ flex: 1, minWidth: 160 }}>
                   <T weight="semibold" size={14}>
                     {p.label}
                   </T>
@@ -275,6 +302,7 @@ export default function Today() {
       {shortfall}
       {safeCard}
       {ahead}
+      {attention}
       {keepCard}
     </Screen>
   );
@@ -295,7 +323,7 @@ function KeepRow({ e }: { e: ForecastEvent }) {
             accessibilityRole="button"
             accessibilityLabel={`Mark ${e.label} as paid`}
             hitSlop={10}
-            style={{ width: 28, height: 28, alignItems: 'center', justifyContent: 'center' }}
+            style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}
           >
             <View style={{ width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: e.overdue ? C.red : C.muted }} />
           </Pressable>

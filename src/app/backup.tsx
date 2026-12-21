@@ -44,13 +44,14 @@ export default function Backup() {
     }
   };
   const restore = async () => {
+    setPreview(undefined);
     try {
       const text = await pickTextFile();
       if (!text) return;
       setPreview(decode(text));
       setMsg(null);
-    } catch (e) {
-      setMsg({ ok: false, text: (e as Error).message });
+    } catch {
+      setMsg({ ok: false, text: 'Could not read a valid Keepwise backup. Your current plan is unchanged.' });
     }
   };
 

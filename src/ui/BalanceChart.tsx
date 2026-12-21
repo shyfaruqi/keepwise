@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import Svg, { Circle, Line, Path, Text as SvgText } from 'react-native-svg';
 import { fmtShort } from '../core/dates';
 import type { Forecast } from '../core/forecast';
@@ -12,9 +12,13 @@ export function BalanceChart({
   height = 176,
   axes = true,
   baseline,
+  onSelect,
+  selected,
 }: {
   f: Forecast;
   baseline?: Forecast;
+  onSelect?: (date: string) => void;
+  selected?: string;
   height?: number;
   axes?: boolean;
 }) {
@@ -36,6 +40,7 @@ export function BalanceChart({
     path += (i === 0 ? 'M' + x(0) + ' ' + y(f.start) : ' H' + x(i)) + ' V' + y(p.low) + ' V' + y(p.balance);
   });
   const area = `${path} V${y(Math.max(0, ymin))} H${x(0)} Z`;
+  const cursor = pts.findIndex((p) => p.date === selected);
   const lowIdx = pts.findIndex((p) => p.date === f.lowest.date);
   const paydays = f.events
     .filter((e) => e.type === 'income')
@@ -46,7 +51,7 @@ export function BalanceChart({
   return (
     <View
       onLayout={(e) => setW(e.nativeEvent.layout.width)}
-      accessible
+      accessible={!onSelect}
       accessibilityRole="image"
       accessibilityLabel={label}
       style={{ height }}
@@ -94,6 +99,7 @@ export function BalanceChart({
           {[...new Set(paydays)].map((i) => (
             <Circle key={`p${i}`} cx={x(i)} cy={y(pts[i].balance)} r={3} fill={C.green} />
           ))}
+          {cursor >= 0 && <Line x1={x(cursor)} x2={x(cursor)} y1={pt} y2={height - pb} stroke={C.gold} strokeDasharray="3 4" />}
           {lowIdx >= 0 ? (
             <Circle cx={x(lowIdx)} cy={y(f.lowest.amount)} r={5} fill={C.gold} stroke={C.bg} strokeWidth={2} />
           ) : null}
@@ -114,6 +120,29 @@ export function BalanceChart({
             : null}
         </Svg>
       ) : null}
+      {onSelect && w > pl + pr && (
+        <Pressable
+          accessibilityRole="adjustable"
+          accessibilityLabel={label}
+          accessibilityValue={{
+            min: 1,
+            max: pts.length,
+            now: Math.max(0, cursor) + 1,
+            text: fmtShort(pts[Math.max(0, cursor)].date),
+          }}
+          accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
+          onAccessibilityAction={(e) =>
+            onSelect(
+              pts[Math.min(pts.length - 1, Math.max(0, cursor + (e.nativeEvent.actionName === 'increment' ? 1 : -1)))].date,
+            )
+          }
+          onPress={(e) => {
+            const ratio = Math.max(0, Math.min(1, (e.nativeEvent.locationX - pl) / (w - pl - pr)));
+            onSelect(pts[Math.round(ratio * (pts.length - 1))].date);
+          }}
+          style={{ position: 'absolute', inset: 0 }}
+        />
+      )}
     </View>
   );
 }

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { request, supported } from '../../state/reminders';
 import { router } from 'expo-router';
 import { Alert, Platform, Pressable, View } from 'react-native';
-import { emptyData, type Settings as S } from '../../core/types';
+import { type Settings as S } from '../../core/types';
 import { useStore } from '../../state/store';
 import { Card, H2, Row, Screen, Segmented, T, Toggle } from '../../ui/kit';
 import { Icon } from '../../ui/icons';
@@ -11,14 +11,17 @@ import { C, money } from '../../ui/theme';
 const chevron = <Icon name="chevron" size={18} color={C.muted} />;
 
 export default function Settings() {
-  const { data, update, replace } = useStore();
+  const { data, update, erase } = useStore();
   const [notice, setNotice] = useState('');
   const s = data.settings;
   const set = (patch: Partial<S>) => update((d) => ({ ...d, settings: { ...d.settings, ...patch } }));
   const go = (pathname: string, params?: Record<string, string>) => router.push(params ? { pathname, params } : pathname);
 
   const confirmReset = () => {
-    const doIt = () => replace(emptyData());
+    const doIt = () => {
+      erase();
+      router.replace('/');
+    };
     if (Platform.OS === 'web') {
       if (window.confirm('Erase everything in Keepwise on this device? Your backup files are not touched.')) doIt();
     } else {

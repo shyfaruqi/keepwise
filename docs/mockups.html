@@ -429,6 +429,26 @@
         ['History', 'December', 'Paycheck|+$3,050;Mortgage|−$2,100;Visa|−$1,340', 'Export workbook'],
         ['Pay changes', 'Your paycheck', 'Oct 16|$3,050;Jan 1|$2,800', 'Add change'],
       ],
+      'Review changes': [
+        [
+          'Shared revision',
+          'Check before importing',
+          'Account|Household;Balance|$4,200 → $4,120;Payments|21 → 22;Bills|3 → 3;Current plan|Kept separately',
+          'Import as copy',
+        ],
+        [
+          'Calendar',
+          'Tap the curve to inspect a date',
+          'Range|30 / 60 / 90 days;Jan 8 low|$1,840;Jan 8 close|$4,640;Paycheck|+$2,800',
+          'Show day',
+        ],
+        ['Payment review', 'Awaiting clearance', 'Internet|$80;Power|$180;In your bank|Select individually', 'Update balance'],
+      ],
+      'Desktop editor': [
+        ['Checking', 'Live preview~$1,160', 'Before|$1,340;After|$1,160;Low|$1,660;Buffer|$500', 'Review changes'],
+        ['Edit bill', 'Right panel', 'Name|Electricity;Amount|$180;Next due|Dec 26;Repeat|Monthly', 'Save'],
+        ['Upcoming', 'Joint checking', 'Internet|$80;Electricity|$180;Mortgage|$1,920', 'View calendar'],
+      ],
       Windows: [],
     };
     const rows = (s) =>
@@ -569,7 +589,7 @@
             rows('Today;Calendar;Plan;Goals;Settings') +
             '</div><div><h2>Today</h2><p>Safe to spend</p><h3>$1,340</h3>' +
             rows(groups.Daily[0][2]) +
-            '<footer>Update balance</footer></div><div><h2>Forecast · 60 days</h2><svg viewBox="0 0 450 150"><path d="M0 50 H60 V70 H130 V112 H170 V37 H230 V70 H320 V20 H390 V60 H450" stroke="#d9b783" fill="none" stroke-width="3"/><path d="M0 135H450" stroke="#ee9077" stroke-dasharray="5 4"/></svg>' +
+            '<footer>Update balance</footer></div><div><h2>Forecast · 60 days</h2><p>Click a day to inspect its low and closing balance.</p><svg viewBox="0 0 450 150"><path d="M0 50 H60 V70 H130 V112 H170 V37 H230 V70 H320 V20 H390 V60 H450" stroke="#d9b783" fill="none" stroke-width="3"/><path d="M0 135H450" stroke="#ee9077" stroke-dasharray="5 4"/></svg><div class="key"><span>Jan 1 · Low $1,840</span><button>30 / 60 / 90 days</button></div>' +
             rows('Dec 22 · Internet|−$80;Dec 26 · Power|−$180;Jan 1 · Mortgage|−$1,920;Jan 8 · Paycheck|+$2,800') +
             '</div></article>'
           : groups[name]

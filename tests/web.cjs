@@ -6,7 +6,8 @@ const { pathToFileURL } = require('node:url');
 
 (async () => {
   const browser = await chromium.launch(process.platform === 'win32' ? { channel: 'msedge' } : {});
-  const p = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const p = await context.newPage();
   const errors = [];
   p.on('pageerror', (e) => {
     console.error(e.message);
@@ -27,7 +28,7 @@ const { pathToFileURL } = require('node:url');
     await p.locator('#os').selectOption('Android');
     assert.equal(await p.locator('.android').count(), 3);
     const url = 'http://localhost:58232/';
-    await p.route(url + '**', (r) => {
+    await p.context().route(url + '**', (r) => {
       const file = path.resolve('dist', '.' + decodeURIComponent(new URL(r.request().url()).pathname));
       return r.fulfill({
         path:
@@ -73,12 +74,88 @@ const { pathToFileURL } = require('node:url');
       .waitFor();
     await shot('desktop');
     await text('Share').click();
-    await text('Export this plan').waitFor();
+    const [download] = await Promise.all([p.waitForEvent('download'), text('Export this plan').click()]);
+    const copy = await download.path();
+    assert.equal(JSON.parse(fs.readFileSync(copy, 'utf8')).data.payments.length, 1);
     await text('Back').click();
     await text('Calendar').click();
     await p.getByRole('radio', { name: 'Calendar' }).click();
     await p.getByText(/Choose a date/).waitFor();
     await shot('calendar');
+    await p.getByRole('tab', { name: 'Today' }).click();
+    await text('Share').click();
+    const [picker] = await Promise.all([p.waitForEvent('filechooser'), text('Import a copy').click()]);
+    await picker.setFiles({ name: 'plan.json', mimeType: 'application/json', buffer: fs.readFileSync(copy) });
+    await text('Import account').click();
+    await text('Confirm my plan').click();
+    await p.getByText('Checking (copy)').last().waitFor();
+    await p.reload();
+    await text('$1,100').waitFor();
+    // Use two independent windows sharing the same test database.
+    const another = await p.context().newPage();
+    await another.goto(url);
+    await another.getByText('Update balance', { exact: true }).waitFor();
+    async function setBalance(page, value) {
+      await page.getByText('Update balance', { exact: true }).click();
+      await page.getByLabel('Checking balance', { exact: true }).fill(value);
+      await page.getByText('Save balance', { exact: true }).click();
+    }
+    await setBalance(p, '2100');
+    await text('$1,200').waitFor();
+    await setBalance(another, '2200');
+    await another.getByText(/Plan changed in another window/).waitFor({ timeout: 6000 });
+    await another.close();
+    await p.reload();
+    await text('$1,200').waitFor();
+    // Tamper only with the isolated browser profile to simulate a damaged disk record.
+    await p.evaluate(
+      () =>
+        new Promise((resolve, reject) => {
+          const open = indexedDB.open('keepwise');
+          open.onsuccess = () => {
+            const db = open.result;
+            const tx = db.transaction('plans', 'readwrite');
+            const store = tx.objectStore('plans');
+            const read = store.get(1);
+            read.onsuccess = () => store.put({ ...read.result, body: 'broken json' }, 1);
+            tx.oncomplete = () => {
+              db.close();
+              resolve();
+            };
+            tx.onabort = () => reject(tx.error);
+          };
+        }),
+    );
+    await p.reload();
+    await text('Storage unavailable').waitFor();
+    await text('Retry').click();
+    await text('Recover previous snapshot').click();
+    await text('$1,100').waitFor();
+    await p.reload();
+    await text('$1,100').waitFor();
+    await p.getByRole('tab', { name: 'Settings' }).click();
+    p.once('dialog', (d) => d.accept());
+    await text('Erase everything').click();
+    await text('Start with my balance').waitFor();
+    await p.reload();
+    await text('Start with my balance').waitFor();
+    const afterErase = await p.evaluate(
+      () =>
+        new Promise((resolve, reject) => {
+          const open = indexedDB.open('keepwise');
+          open.onsuccess = () => {
+            const db = open.result;
+            const read = db.transaction('plans').objectStore('plans').get(1);
+            read.onsuccess = () => {
+              db.close();
+              resolve(read.result);
+            };
+            read.onerror = () => reject(read.error);
+          };
+        }),
+    );
+    assert.equal(afterErase.previous, null);
+    assert.equal(JSON.parse(afterErase.body).accounts.length, 1);
     assert.deepEqual(errors, []);
     console.log('Mockups, demo isolation, setup, bill, preview, payments, restart, desktop, sharing and calendar passed.');
   } catch (e) {

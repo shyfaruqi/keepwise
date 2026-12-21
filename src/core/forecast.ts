@@ -183,19 +183,20 @@ export function scheduledEvents(data: KeepwiseData, from: ISODate, to: ISODate):
       });
     });
   }
+  const allocated = paidMap(data.payments);
   for (const l of data.loans) {
     if (l.paymentsLeft <= 0) continue;
+    const carried = (data.obligations ?? []).filter((e) => {
+      if (e.type !== 'loan' || e.refId !== l.id || e.date >= from) return false;
+      const paid = allocated.get(e.key) ?? 0;
+      return paid > 0 && paid < Math.abs(e.amount);
+    }).length;
     const dues = occurrences({ kind: 'monthly', day: l.dueDay }, from, to)
       .filter((due) => !l.countedThrough || due > l.countedThrough)
-      .filter(
-        (due) =>
-          total(
-            data.payments.filter((p) => p.targetType === 'loan' && p.targetId === l.id && p.dueDate === due).map((p) => p.amount),
-          ) < l.payment,
-      )
-      .slice(0, l.paymentsLeft);
-    dues.forEach((due) => {
-      const made = l.totalPayments ? l.totalPayments - l.paymentsLeft + 1 : null;
+      .filter((due) => (allocated.get(paymentKey('loan', l.id, due)) ?? 0) < l.payment)
+      .slice(0, Math.max(0, l.paymentsLeft - carried));
+    dues.forEach((due, i) => {
+      const made = l.totalPayments ? l.totalPayments - l.paymentsLeft + carried + i + 1 : null;
       ev.push({
         ...base,
         autopay: true,

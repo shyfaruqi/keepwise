@@ -15,16 +15,20 @@ export function schedule(p: Portfolio, today: string) {
   sequence = sequence
     .catch(() => {})
     .then(async () => {
-      const messages = new Map<string, string>();
+      const messages = new Map<string, Set<string>>();
+      const add = (day: string, message: string) => {
+        const existing = messages.get(day) ?? new Set<string>();
+        existing.add(message);
+        messages.set(day, existing);
+      };
       for (const a of p.accounts) {
         if (!a.settings.notifications) continue;
         const f = buildForecast(a, today);
         const r = a.settings.reminders;
-        if (r.shortfall && f.shortfall) messages.set(addDays(f.shortfall.date, -1), 'Review an upcoming shortfall.');
+        if (r.shortfall && f.shortfall) add(addDays(f.shortfall.date, -1), 'Review an upcoming shortfall.');
         for (const e of f.events) {
-          if (e.type === 'income' && r.payday) messages.set(e.date, 'Payday reminder · update your balance.');
-          if (e.amount < 0 && e.type !== 'spending' && r.billsDue)
-            messages.set(addDays(e.date, -3), 'Check payments due in three days.');
+          if (e.type === 'income' && r.payday) add(e.date, 'Payday reminder · update your balance.');
+          if (e.amount < 0 && e.type !== 'spending' && r.billsDue) add(addDays(e.date, -3), 'Check payments due in three days.');
         }
       }
       await Notifications.cancelAllScheduledNotificationsAsync();
@@ -37,7 +41,7 @@ export function schedule(p: Portfolio, today: string) {
         date.setHours(9);
         if (date.getTime() > Date.now())
           await Notifications.scheduleNotificationAsync({
-            content: { title: 'Keepwise', body },
+            content: { title: 'Keepwise', body: [...body].join(' ') },
             trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date, channelId: 'plan' },
           });
       }

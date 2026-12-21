@@ -15,6 +15,8 @@ import { schedule } from './reminders';
 function createStore() {
   const listeners = new Set<() => void>();
   let revision = 0;
+  let purge = false;
+  let cleanupLegacy = false;
   let actual = single();
   let previous: string | null = null;
   let busy = false;
@@ -46,7 +48,7 @@ function createStore() {
       forecast,
       todayISO: date,
       update,
-      replace,
+      erase,
       change,
       restore,
       retry,
@@ -82,6 +84,7 @@ function createStore() {
       actual = refresh(original);
       loaded = true;
       if (original !== actual || row.body === null) draft = actual;
+      cleanupLegacy = row.body === null && raw !== null;
     } catch {
       failure = 'Could not read your plan. Your stored data has been left intact.';
     } finally {
@@ -99,11 +102,24 @@ function createStore() {
       while (draft) {
         const next = draft;
         const body = JSON.stringify(portfolioSchema.parse(next));
-        await commit(revision, body);
-        previous = JSON.stringify(actual);
+        const clearPrevious = purge;
+        await commit(revision, body, clearPrevious);
+        if (clearPrevious) {
+          purge = false;
+          cleanupLegacy = true;
+        }
+        previous = clearPrevious || !revision ? null : JSON.stringify(actual);
         actual = next;
         revision++;
         if (draft === next) draft = undefined;
+      }
+      if (cleanupLegacy) {
+        try {
+          await AsyncStorage.removeItem('keepwise:data:v1');
+          cleanupLegacy = false;
+        } catch {
+          failure = 'Plan saved. Could not remove the older local copy. Retry cleanup.';
+        }
       }
       void schedule(actual, date)
         .then(() => {
@@ -122,6 +138,7 @@ function createStore() {
     } finally {
       busy = false;
       notify();
+      if (draft && !failure) void save();
     }
   }
   function change(fn: (p: Portfolio) => Portfolio) {
@@ -137,8 +154,9 @@ function createStore() {
   function restore(p: Portfolio) {
     change(() => refresh(p));
   }
-  function replace(data: KeepwiseData) {
-    restore(single(data));
+  function erase() {
+    if (!demo) purge = true;
+    restore(single());
   }
   function update(fn: (d: KeepwiseData, t: string) => KeepwiseData) {
     change((p) => ({ ...p, accounts: p.accounts.map((a, i) => (i === p.active ? fn(a, date) : a)) }));

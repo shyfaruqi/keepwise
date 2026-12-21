@@ -1,4 +1,4 @@
-import { cents, dollars } from './money';
+import { cents, dollars, total } from './money';
 import { addMonths, type ISODate } from './dates';
 import { nextDueDate, plannedCardPayment } from './forecast';
 import type { KeepwiseData, Loan } from './types';
@@ -19,7 +19,7 @@ export function savingsRate(data: KeepwiseData): number {
 }
 
 export function savingsTotal(data: KeepwiseData): number {
-  return data.savings.accounts.reduce((a, s) => a + s.balance, 0);
+  return total(data.savings.accounts.map((a) => a.balance));
 }
 
 /**

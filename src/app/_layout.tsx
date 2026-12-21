@@ -2,7 +2,7 @@ import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold, us
 import { Stack, router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { View } from 'react-native';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { StoreProvider, useStore } from '../state/store';
 import { Btn, Screen, T } from '../ui/kit';
 import { C } from '../ui/theme';
@@ -20,6 +20,7 @@ function Gate() {
   if (!ready) return <View style={{ flex: 1, backgroundColor: C.bg }} />;
   return (
     <>
+      {(demo || !!failure || !!reminderError) && <SafeAreaView edges={['top']} />}
       {demo && (
         <Btn
           title="Sample plan · Exit demo"

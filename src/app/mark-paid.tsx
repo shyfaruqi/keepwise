@@ -16,7 +16,7 @@ export default function MarkPaid() {
   const [day, setDay] = useState<'today' | 'yesterday'>('today');
   const [cleared, setCleared] = useState<'yes' | 'no'>('no');
 
-  if (!e) {
+  if (!e || e.amount >= 0 || e.type === 'spending') {
     return (
       <Screen back="Back" title="Already paid">
         <T muted>This item is already marked paid or is no longer on your plan.</T>
@@ -25,10 +25,11 @@ export default function MarkPaid() {
   }
   const paid = parseMoney(amt);
   const full = Math.abs(e.amount);
+  const targetType = e.type;
   const save = () => {
     update((d) =>
       markPaid(d, {
-        targetType: e.type as Exclude<typeof e.type, 'spending'>,
+        targetType,
         targetId: e.refId,
         dueDate: e.due,
         amount: paid,
@@ -39,7 +40,7 @@ export default function MarkPaid() {
     );
     router.back();
   };
-  const balanceNow = forecast.bankBalance - forecast.pending - (cleared === 'no' ? paid : 0);
+  const balanceNow = forecast.start - (cleared === 'no' ? paid : 0);
 
   return (
     <Screen
@@ -97,8 +98,8 @@ export default function MarkPaid() {
       </View>
       <Note title="Never counted twice">
         {cleared === 'no'
-          ? `Keepwise takes ${money(paid)} off your ${money(forecast.bankBalance - forecast.pending)} now, so you'll see ${money(balanceNow)} until it clears.`
-          : `Your bank balance already shows it, so Keepwise just moves ${e.label} to Paid.`}
+          ? `Keepwise takes ${money(paid)} off your ${money(forecast.start)} now, so you'll see ${money(balanceNow)} until it clears.`
+          : `The last balance includes this payment. Any remaining amount stays due.`}
       </Note>
     </Screen>
   );

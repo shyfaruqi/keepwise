@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Platform, Share } from 'react-native';
 import { backupJson } from '../core/exporter';
+import { rollForward } from '../core/actions';
 import { decode } from '../core/schema';
 import { fmtDay, toISO } from '../core/dates';
 import type { KeepwiseData } from '../core/types';
@@ -41,7 +42,7 @@ export default function SharePlan() {
   function inspect(text: string) {
     const p = decode(text);
     if (p.accounts.length !== 1) throw new Error('Choose a single plan');
-    setPreview(p.accounts[0]);
+    setPreview(rollForward(p.accounts[0], todayISO));
   }
   return (
     <Screen title="Share plan" back="Back">
@@ -151,6 +152,9 @@ export default function SharePlan() {
               preview.payments.length +
               ' payments'}
           </T>
+          <Row label="Balance" amount={money(data.balance.amount) + ' → ' + money(preview.balance.amount)} />
+          <Row label="Payments" amount={data.payments.length + ' → ' + preview.payments.length} />
+          <Row label="Bills" amount={data.bills.length + ' → ' + preview.bills.length} />
           <Btn
             title="Import account"
             disabled={demo}

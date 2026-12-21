@@ -3,13 +3,14 @@ import { useState } from 'react';
 import { Alert, Platform, View } from 'react-native';
 import { newId, remove, upsert } from '../core/actions';
 import { DateField } from '../ui/DateField';
+import { BalanceChart, ChartLegend } from '../ui/BalanceChart';
 import { buildForecast } from '../core/forecast';
 import { validMoney } from '../core/money';
 import { occurrences } from '../core/schedule';
 import { addDays } from '../core/dates';
 import type { Bill, Cadence, CardPlan, CreditCard, Income, KeepwiseData, Loan, SavingsAccount, SavingsGoal } from '../core/types';
 import { useStore } from '../state/store';
-import { Btn, Card, Field, Pill, Screen, Segmented, T, Toggle } from '../ui/kit';
+import { Btn, Card, Field, Pill, Screen, Segmented, T, Toggle, useWide, H2, Row } from '../ui/kit';
 import { money, parseMoney } from '../ui/theme';
 
 type Kind = 'bill' | 'card' | 'loan' | 'income' | 'goal' | 'account';
@@ -24,7 +25,8 @@ const TITLES: Record<Kind, string> = {
 
 export default function Edit() {
   const { kind, id } = useLocalSearchParams<{ kind: Kind; id?: string }>();
-  const { data, update, todayISO } = useStore();
+  const { data, update, todayISO, forecast } = useStore();
+  const wide = useWide();
   const k = (kind ?? 'bill') as Kind;
   const existing = findExisting(data, k, id);
   const [v, setV] = useState<Record<string, string>>(() => toForm(k, existing, todayISO));
@@ -73,7 +75,7 @@ export default function Edit() {
     cadence: cadence(v),
     autopay: flags.autopay,
     estimate: flags.estimate,
-    weekend: 'none',
+    weekend: (existing as Bill | undefined)?.weekend ?? 'none',
     startDate: v.startDate,
   };
   const preview = k === 'bill' && valid ? buildForecast(upsert(data, 'bills', bill), todayISO) : null;
@@ -164,7 +166,7 @@ export default function Edit() {
       ]);
   };
 
-  return (
+  const editor = (
     <Screen
       back="Back"
       title={`${existing ? 'Edit' : 'Add'} ${TITLES[k]}`}
@@ -320,6 +322,30 @@ export default function Edit() {
 
       {existing ? <Btn kind="danger" title={`Delete ${TITLES[k]}`} onPress={del} /> : null}
     </Screen>
+  );
+  if (!wide) return editor;
+  const plan = preview ?? forecast;
+  return (
+    <View style={{ flex: 1, flexDirection: 'row' }}>
+      <Screen title={data.accountName ?? 'Checking'} maxWidth={720}>
+        <Card>
+          <H2>{preview ? 'Live preview' : 'Current plan'}</H2>
+          <T size={36} weight="bold">
+            {money(plan.safeToUse)}
+          </T>
+          <T muted>{preview ? 'Before editing · ' + money(forecast.safeToUse) : 'Estimated available'}</T>
+          <BalanceChart f={plan} baseline={preview ? forecast : undefined} height={210} />
+          <ChartLegend f={plan} />
+        </Card>
+        <Card>
+          <H2>Upcoming</H2>
+          {plan.events.slice(0, 6).map((e) => (
+            <Row key={e.key} label={e.label} sub={e.date} amount={money(e.amount, { sign: true })} />
+          ))}
+        </Card>
+      </Screen>
+      <View style={{ width: '47%', maxWidth: 620, borderLeftWidth: 1, borderColor: '#333' }}>{editor}</View>
+    </View>
   );
 }
 

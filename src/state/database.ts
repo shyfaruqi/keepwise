@@ -1,5 +1,13 @@
 import { openDatabaseAsync } from 'expo-sqlite';
-async function open() {
+let connection: ReturnType<typeof initialize> | undefined;
+function open() {
+  connection ??= initialize().catch((error) => {
+    connection = undefined;
+    throw error;
+  });
+  return connection;
+}
+async function initialize() {
   const db = await openDatabaseAsync('keepwise.db');
   await db.execAsync(
     'PRAGMA journal_mode=WAL; CREATE TABLE IF NOT EXISTS plans(id INTEGER PRIMARY KEY, revision INTEGER, body TEXT, previous TEXT); INSERT OR IGNORE INTO plans VALUES(1,0,NULL,NULL)',
@@ -12,10 +20,11 @@ export async function readPlan() {
     'SELECT * FROM plans WHERE id=1',
   ))!;
 }
-export async function commit(revision: number, body: string) {
+export async function commit(revision: number, body: string, purge = false) {
   const db = await open();
   const result = await db.runAsync(
-    'UPDATE plans SET previous=body, body=?, revision=revision+1 WHERE revision=? AND id=1',
+    'UPDATE plans SET previous=CASE WHEN ? THEN NULL ELSE body END, body=?, revision=revision+1 WHERE revision=? AND id=1',
+    purge ? 1 : 0,
     body,
     revision,
   );

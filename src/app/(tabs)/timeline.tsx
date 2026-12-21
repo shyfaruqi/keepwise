@@ -5,7 +5,7 @@ import { dayName, fmtDay, fmtMonthYear, fromISO, monthName } from '../../core/da
 import type { Period } from '../../core/forecast';
 import { useStore } from '../../state/store';
 import { BalanceChart, ChartLegend } from '../../ui/BalanceChart';
-import { Card, Chip, H2, Row, Screen, Segmented, T } from '../../ui/kit';
+import { Card, Chip, H2, Row, Pill, Screen, Segmented, T } from '../../ui/kit';
 import { C, money } from '../../ui/theme';
 
 export default function Timeline() {
@@ -22,10 +22,35 @@ export default function Timeline() {
       <Card pad={14}>
         <H2>{`Balance, next ${data.settings.horizonDays} days`}</H2>
         <T muted size={13}>
-          Bills pull it down, paydays bring it back.
+          Tap the graph to inspect a day. Changing the range updates your plan’s forecast.
         </T>
         <View style={{ marginTop: 10 }}>
-          <BalanceChart f={f} />
+          <View style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap' }}>
+            {[30, 60, 90, 120].map((n) => (
+              <Pill
+                key={n}
+                title={n + 'd'}
+                on={data.settings.horizonDays === n}
+                onPress={() => {
+                  setSelected(f.today);
+                  update((d) => ({ ...d, settings: { ...d.settings, horizonDays: n } }));
+                }}
+              />
+            ))}
+          </View>
+          <BalanceChart
+            f={f}
+            selected={selected}
+            onSelect={(date) => {
+              setSelected(date);
+              setMode('month');
+            }}
+          />
+          {day && (
+            <T size={13} color={C.gold}>
+              {fmtDay(day.date) + ' · Low ' + money(day.low) + ' · Close ' + money(day.balance)}
+            </T>
+          )}
         </View>
         <ChartLegend f={f} />
       </Card>

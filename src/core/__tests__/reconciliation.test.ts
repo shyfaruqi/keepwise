@@ -3,6 +3,27 @@ import { emptyData } from '../types';
 import { buildForecast } from '../forecast';
 import { markPaid, setBalance, rollForward } from '../actions';
 
+it('a partly paid loan remains due across rollover without adding a phantom installment', () => {
+  const d = plan();
+  d.settings.horizonDays = 120;
+  d.loans.push({ id: 'x', name: 'Due', balance: 800, payment: 400, apr: 0, paymentsLeft: 2, dueDay: 29 });
+  const a = rollForward(markPaid(d, { ...payment, targetType: 'loan' }), '2028-03-01');
+  expect(buildForecast(a, '2028-03-01').events.map((e) => e.amount)).toEqual([-300, -400]);
+});
+it('reserves an autopay still outstanding on the last balance date', () => {
+  const d = plan();
+  d.bills.push({
+    id: 'x',
+    name: 'Due',
+    cadence: { kind: 'once', date: day },
+    amount: 400,
+    autopay: true,
+    estimate: false,
+    weekend: 'none',
+  });
+  const refreshed = setBalance(d, 2000, day, []);
+  expect(buildForecast(rollForward(refreshed, '2028-03-01'), '2028-03-01').start).toBe(1600);
+});
 const day = '2028-02-29';
 function plan() {
   const d = emptyData();

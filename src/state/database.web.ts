@@ -39,9 +39,9 @@ function transact(change?: (row: Snapshot) => Snapshot): Promise<Snapshot> {
   });
 }
 export const readPlan = () => transact();
-export async function commit(revision: number, body: string) {
+export async function commit(revision: number, body: string, purge = false) {
   await transact((row) => {
     if (row.revision !== revision) throw new Error('Plan changed in another window. Reload before editing.');
-    return { revision: revision + 1, previous: row.body, body };
+    return { revision: revision + 1, previous: purge ? null : row.body, body };
   });
 }
