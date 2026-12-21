@@ -15,7 +15,12 @@ function sample(): KeepwiseData {
 
 describe('schedules', () => {
   it('finds every-2-weeks paydays from an anchor in the future', () => {
-    expect(occurrences({ kind: 'biweekly', anchor: '2027-01-08' }, '2026-12-19', '2027-02-10')).toEqual(['2026-12-25', '2027-01-08', '2027-01-22', '2027-02-05']);
+    expect(occurrences({ kind: 'biweekly', anchor: '2027-01-08' }, '2026-12-19', '2027-02-10')).toEqual([
+      '2026-12-25',
+      '2027-01-08',
+      '2027-01-22',
+      '2027-02-05',
+    ]);
   });
   it('clamps the 31st to short months', () => {
     expect(occurrences({ kind: 'monthly', day: 31 }, '2027-02-01', '2027-02-28')).toEqual(['2027-02-28']);
@@ -29,7 +34,16 @@ describe('the mockup example', () => {
   const data = sample();
   // The sample anchors paydays on Jan 8, so Dec 25 is a payday too. Remove it to match the mockup's simpler story.
   data.incomes[0].cadence = { kind: 'biweekly', anchor: '2027-01-08' };
-  data.payments.push({ id: 'x', targetType: 'income', targetId: 'you', dueDate: '2026-12-25', amount: 0.01, paidOn: TODAY, cleared: true, kind: 'regular' });
+  data.payments.push({
+    id: 'x',
+    targetType: 'income',
+    targetId: 'you',
+    dueDate: '2026-12-25',
+    amount: 0.01,
+    paidOn: TODAY,
+    cleared: true,
+    kind: 'regular',
+  });
   const f = buildForecast(data, TODAY);
 
   it('finds the lowest point after the mortgage', () => {
@@ -48,8 +62,8 @@ describe('the mockup example', () => {
     ]);
   });
   it('builds half-months', () => {
-    const [dec, jan1, jan2] = f.periods;
-    expect([dec.label, dec.moneyOut, dec.endBalance]).toEqual(['Dec 16 to 31', 260, 3940]);
+    const [dec, jan1] = f.periods;
+    expect([dec.label, dec.moneyOut, dec.endBalance]).toEqual(['Dec 19 to 31', 260, 3940]);
     expect([jan1.label, jan1.moneyIn, jan1.moneyOut, jan1.endBalance]).toEqual(['Jan 1 to 15', 6900, 3852, 6988]);
   });
   it('never lets a paycheck raise today’s number', () => {
@@ -60,14 +74,32 @@ describe('the mockup example', () => {
 describe('paid bills', () => {
   it('drops a paid bill and holds the money until it clears', () => {
     const data = sample();
-    data.payments.push({ id: 'p', targetType: 'bill', targetId: 'internet', dueDate: '2026-12-22', amount: 80, paidOn: TODAY, cleared: false, kind: 'regular' });
+    data.payments.push({
+      id: 'p',
+      targetType: 'bill',
+      targetId: 'internet',
+      dueDate: '2026-12-22',
+      amount: 80,
+      paidOn: TODAY,
+      cleared: false,
+      kind: 'regular',
+    });
     const f = buildForecast(data, TODAY);
     expect(f.events.find((e) => e.refId === 'internet' && e.due === '2026-12-22')).toBeUndefined();
     expect(f.start).toBe(4120);
   });
   it('keeps the rest of a partly paid bill', () => {
     const data = sample();
-    data.payments.push({ id: 'p', targetType: 'bill', targetId: 'power', dueDate: '2026-12-26', amount: 100, paidOn: TODAY, cleared: true, kind: 'regular' });
+    data.payments.push({
+      id: 'p',
+      targetType: 'bill',
+      targetId: 'power',
+      dueDate: '2026-12-26',
+      amount: 100,
+      paidOn: TODAY,
+      cleared: true,
+      kind: 'regular',
+    });
     const f = buildForecast(data, TODAY);
     expect(f.events.find((e) => e.refId === 'power' && e.due === '2026-12-26')?.amount).toBe(-80);
   });

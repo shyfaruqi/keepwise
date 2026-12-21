@@ -8,7 +8,8 @@ export async function saveFile(name: string, content: string | Uint8Array, mimeT
   if (f.exists) f.delete();
   f.create();
   await f.write(content);
-  if (await Sharing.isAvailableAsync()) {
+  if (!(await Sharing.isAvailableAsync())) throw new Error('File sharing is unavailable on this device.');
+  {
     await Sharing.shareAsync(f.uri, { mimeType, dialogTitle: `Save ${name}` });
   }
 }

@@ -34,7 +34,10 @@
     "plugins": [
       "expo-router",
       "expo-sharing",
-      "expo-font"
+      "expo-font",
+      "expo-sqlite",
+      "expo-notifications",
+      "@react-native-community/datetimepicker"
     ],
     "scheme": "keepwise",
     "backgroundColor": "#121313",

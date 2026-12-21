@@ -5,9 +5,9 @@ to be installed on your computer.
 
 | App | Workflow | What you get | Setup needed |
 |---|---|---|---|
-| Checks | **Check** | Typecheck, tests, web build | None |
+| Checks | **Check** | Lint, typecheck, tests, web build and browser checks | None |
 | Android | **Build apps → Android** | `keepwise-android-apk` (install on any Android phone) | None |
-| Windows | **Build apps → Windows** | `keepwise-windows-installer` (`.msi` and `.exe`) | None |
+| Windows | **Build apps → Windows** | `keepwise-windows-installer` (`.msi`, `.exe` and [MSIX](STORE.md)) | None |
 | iPhone | **Build iPhone app (EAS)** | A build on expo.dev you can install with TestFlight or ad hoc | Apple Developer account, Expo account, `EXPO_TOKEN` secret |
 | Web | **Publish web app** | The app at `https://<user>.github.io/keepwise/` | Turn on GitHub Pages |
 

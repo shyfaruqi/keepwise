@@ -1,11 +1,13 @@
 import { router } from 'expo-router';
-import { useMemo, useState } from 'react';
-import { View } from 'react-native';
+import { useState } from 'react';
 import { addOneTime } from '../core/actions';
 import { fmtDay } from '../core/dates';
-import { buildForecast, periodBounds } from '../core/forecast';
+import { buildForecast } from '../core/forecast';
+import { validMoney } from '../core/money';
 import { useStore } from '../state/store';
-import { Btn, Card, Field, H2, Note, Pill, Row, Screen, Segmented, T } from '../ui/kit';
+import { BalanceChart } from '../ui/BalanceChart';
+import { DateField } from '../ui/DateField';
+import { Btn, Card, Field, H2, Note, Row, Screen, Segmented, T } from '../ui/kit';
 import { C, money, parseMoney } from '../ui/theme';
 
 export default function QuickAdd() {
@@ -13,54 +15,66 @@ export default function QuickAdd() {
   const [dir, setDir] = useState<'out' | 'in'>('out');
   const [amt, setAmt] = useState('');
   const [name, setName] = useState('');
-  const half = periodBounds(todayISO, data.settings.splitDay, 'half');
-  const month = periodBounds(todayISO, data.settings.splitDay, 'month');
-  const [when, setWhen] = useState<'today' | 'half' | 'month'>('today');
-  const date = when === 'today' ? todayISO : when === 'half' ? half.end : month.end;
-  const value = parseMoney(amt) * (dir === 'out' ? -1 : 1);
-
-  const preview = useMemo(() => {
-    if (!value) return null;
-    const next = buildForecast(addOneTime(data, name || 'One-time item', value, date), todayISO);
-    return next;
-  }, [data, value, date, name, todayISO]);
-
+  const [date, setDate] = useState(todayISO);
+  const value = parseMoney(amt) * (dir === 'in' ? 1 : -1);
+  const label = name.trim() || (dir === 'in' ? 'Deposit' : 'Purchase');
+  const max = forecast.daily[forecast.daily.length - 1].date;
+  const preview =
+    validMoney(amt) && value && date >= todayISO && date <= max
+      ? buildForecast({ ...data, oneTimes: [...data.oneTimes, { id: 'preview', amount: value, name: label, date }] }, todayISO)
+      : null;
   const save = () => {
-    update((d) => addOneTime(d, name.trim() || (dir === 'in' ? 'Money in' : 'One-time item'), value, date));
+    if (!preview) return;
+    update((d) => addOneTime(d, label, value, date));
     router.back();
   };
-  const recent = [...data.oneTimes].sort((a, b) => (a.date < b.date ? 1 : -1)).slice(0, 4);
-
   return (
-    <Screen back="Cancel" title="Add a one-time item" footer={<Btn title="Add to plan" onPress={save} disabled={!value} />}>
-      <Segmented label="Money in or out" value={dir} onChange={setDir} options={[{ value: 'out', label: 'Money out' }, { value: 'in', label: 'Money in' }]} />
-      <Field label="Amount" value={amt} onChangeText={setAmt} keyboard="decimal-pad" big placeholder="$0" autoFocus />
-      <Field label="What is it?" value={name} onChangeText={setName} placeholder={dir === 'in' ? 'From a friend' : 'HOA dues'} />
-      <View style={{ gap: 8 }}>
-        <T muted size={13}>When?</T>
-        <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
-          <Pill title="Today" on={when === 'today'} onPress={() => setWhen('today')} />
-          <Pill title={`By ${fmtDay(half.end)}`} on={when === 'half'} onPress={() => setWhen('half')} />
-          {month.end !== half.end ? <Pill title={`By ${fmtDay(month.end)}`} on={when === 'month'} onPress={() => setWhen('month')} /> : null}
-        </View>
-      </View>
-      {preview ? (
-        preview.safeToUse === forecast.safeToUse ? (
-          <Note title={`Safe to use stays ${money(forecast.safeToUse)}`}>{`Your lowest point is still ${fmtDay(preview.lowest.date)}.`}</Note>
-        ) : (
-          <Note icon={preview.safeToUse < forecast.safeToUse ? 'alert' : 'check'} color={preview.safeToUse < forecast.safeToUse ? C.gold : C.green} title={`Safe to use becomes ${money(preview.safeToUse)}`}>
-            {`It was ${money(forecast.safeToUse)}.`}
-          </Note>
-        )
-      ) : null}
-      {recent.length ? (
-        <Card pad={14}>
-          <H2>Recent one-time items</H2>
-          {recent.map((o, i) => (
-            <Row key={o.id} label={o.name} sub={fmtDay(o.date)} amount={money(o.amount, { sign: true })} amountColor={o.amount > 0 ? C.green : undefined} last={i === recent.length - 1} />
-          ))}
+    <Screen back="Discard" title="Try a purchase" footer={<Btn title="Add to plan" onPress={save} disabled={!preview} />}>
+      <T muted>Preview only. Nothing changes until you add this to your plan.</T>
+      <Segmented
+        label="Direction"
+        value={dir}
+        onChange={setDir}
+        options={[
+          { value: 'out', label: 'Purchase' },
+          { value: 'in', label: 'Deposit' },
+        ]}
+      />
+      <Field label="How much?" value={amt} onChangeText={setAmt} keyboard="decimal-pad" big autoFocus placeholder="$0" />
+      <DateField label="When?" min={todayISO} max={max} value={date} onChange={setDate} />
+      {preview && (
+        <Card>
+          <H2>{preview.shortfall ? 'Below your buffer' : 'Available after this change'}</H2>
+          <T size={34} weight="bold" color={preview.shortfall ? C.red : C.green}>
+            {money(preview.shortfall?.amount ?? preview.safeToUse)}
+          </T>
+          <BalanceChart f={preview} baseline={forecast} height={160} />
+          <T muted size={13}>
+            ┄ Current plan{' '}
+            <T color={C.gold} size={13}>
+              ━ With {dir === 'in' ? 'deposit' : 'purchase'}
+            </T>
+          </T>
+          <Row label="Available" amount={money(forecast.safeToUse) + ' → ' + money(preview.safeToUse)} />
+          <Row
+            label="Lowest balance"
+            sub={fmtDay(preview.lowest.date)}
+            amount={money(forecast.lowest.amount) + ' → ' + money(preview.lowest.amount)}
+          />
+          <Row label="Safety buffer" amount={money(preview.floor)} last />
+          {preview.shortfall && (
+            <Note title={'Short on ' + fmtDay(preview.shortfall.date)} icon="alert" color={C.red}>
+              Try a different date or amount.
+            </Note>
+          )}
         </Card>
-      ) : null}
+      )}
+      <Field
+        label="Description (optional)"
+        value={name}
+        onChangeText={setName}
+        placeholder={dir === 'in' ? 'Refund' : 'New appliance'}
+      />
     </Screen>
   );
 }

@@ -1,12 +1,13 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
+import { validMoney } from '../core/money';
 import { markPaid } from '../core/actions';
 import { fmtDay, fmtShort } from '../core/dates';
 import { interestCost, nextDueDate, paymentKey, plannedCardPayment } from '../core/forecast';
 import type { PaymentKind } from '../core/types';
 import { useStore } from '../state/store';
-import { Btn, Card, Field, H2, Note, Pill, Row, Screen, Segmented, T } from '../ui/kit';
+import { Btn, Card, Field, H2, Note, Row, Screen, Segmented, T } from '../ui/kit';
 import { C, money, parseMoney } from '../ui/theme';
 
 export default function CardPayment() {
@@ -16,9 +17,9 @@ export default function CardPayment() {
   const id = params.id ?? ev?.refId;
   const card = data.cards.find((c) => c.id === id);
   const due = ev?.due ?? (card ? nextDueDate(card.dueDay, todayISO) : todayISO);
-  const planned = card ? plannedCardPayment(card) : 0;
-  const [kind, setKind] = useState<PaymentKind>(card?.plan === 'minimum' ? 'minimum' : card?.plan === 'full' ? 'full' : 'statement');
-  const [amt, setAmt] = useState(String(card ? (card.plan === 'minimum' ? card.minimum : card.plan === 'full' ? card.fullBalance : card.statementBalance) : 0));
+  const planned = ev ? Math.abs(ev.amount) : card ? plannedCardPayment(card) : 0;
+  const [kind, setKind] = useState<PaymentKind>(card?.plan ?? 'statement');
+  const [amt, setAmt] = useState(String(planned));
   const [cleared, setCleared] = useState<'yes' | 'no'>('no');
 
   if (!card) {
@@ -36,14 +37,32 @@ export default function CardPayment() {
   const cost = interestCost(card, paid, due);
   const already = data.payments.some((p) => paymentKey('card', card.id, due) === paymentKey(p.targetType, p.targetId, p.dueDate));
   const history = [
-    ...data.payments.filter((p) => p.targetType === 'card' && p.targetId === card.id).map((p) => ({ date: p.paidOn, amount: p.amount, note: kindLabel(p.kind) })),
-    ...data.ledger.filter((l) => l.kind === 'card' && l.label === card.name && !data.payments.some((p) => p.paidOn === l.date && p.targetId === card.id)).map((l) => ({ date: l.date, amount: -l.amount, note: l.note ?? '' })),
+    ...data.payments
+      .filter((p) => p.targetType === 'card' && p.targetId === card.id)
+      .map((p) => ({ date: p.paidOn, amount: p.amount, note: kindLabel(p.kind) })),
+    ...data.ledger
+      .filter(
+        (l) =>
+          l.kind === 'card' && l.label === card.name && !data.payments.some((p) => p.paidOn === l.date && p.targetId === card.id),
+      )
+      .map((l) => ({ date: l.date, amount: -l.amount, note: l.note ?? '' })),
   ]
     .sort((a, b) => (a.date < b.date ? 1 : -1))
     .slice(0, 6);
 
   const save = () => {
-    update((d) => markPaid(d, { targetType: 'card', targetId: card.id, dueDate: due, amount: paid, paidOn: todayISO, cleared: cleared === 'yes', kind: kind === 'custom' && paid === card.minimum ? 'minimum' : kind, label: card.name }));
+    update((d) =>
+      markPaid(d, {
+        targetType: 'card',
+        targetId: card.id,
+        dueDate: due,
+        amount: paid,
+        paidOn: todayISO,
+        cleared: cleared === 'yes',
+        kind: kind === 'custom' && paid === card.minimum ? 'minimum' : kind,
+        label: card.name,
+      }),
+    );
     router.back();
   };
   const diff = planned - paid;
@@ -54,35 +73,79 @@ export default function CardPayment() {
       <Card pad={14}>
         <View style={{ flexDirection: 'row', gap: 12 }}>
           <Stat label="Statement" value={money(card.statementBalance)} sub={`due ${fmtShort(due)}`} />
-          <Stat label="Full balance" value={money(card.fullBalance)} sub={card.fullBalance > card.statementBalance ? `incl. ${money(card.fullBalance - card.statementBalance)} new` : 'all billed'} />
+          <Stat
+            label="Full balance"
+            value={money(card.fullBalance)}
+            sub={
+              card.fullBalance > card.statementBalance
+                ? `incl. ${money(card.fullBalance - card.statementBalance)} new`
+                : 'all billed'
+            }
+          />
           <Stat label="Minimum" value={money(card.minimum)} sub={`due ${fmtShort(due)}`} />
         </View>
       </Card>
       <T weight="medium">How much did you pay?</T>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-        <Option label="Minimum" value={money(card.minimum)} on={kind === 'minimum'} onPress={() => pick('minimum', card.minimum)} />
-        <Option label="Statement" value={money(card.statementBalance)} on={kind === 'statement'} onPress={() => pick('statement', card.statementBalance)} />
-        <Option label="Full balance" value={money(card.fullBalance)} on={kind === 'full'} onPress={() => pick('full', card.fullBalance)} />
+        <Option
+          label="Minimum"
+          value={money(card.minimum)}
+          on={kind === 'minimum'}
+          onPress={() => pick('minimum', card.minimum)}
+        />
+        <Option
+          label="Statement"
+          value={money(card.statementBalance)}
+          on={kind === 'statement'}
+          onPress={() => pick('statement', card.statementBalance)}
+        />
+        <Option
+          label="Full balance"
+          value={money(card.fullBalance)}
+          on={kind === 'full'}
+          onPress={() => pick('full', card.fullBalance)}
+        />
         <Option label="Other amount" value="Type it" on={kind === 'custom'} onPress={() => setKind('custom')} />
       </View>
-      <Field label="Amount paid" value={amt} onChangeText={(v) => { setAmt(v); setKind('custom'); }} keyboard="decimal-pad" big />
+      <Field
+        label="Amount paid"
+        value={amt}
+        onChangeText={(v) => {
+          setAmt(v);
+          setKind('custom');
+        }}
+        keyboard="decimal-pad"
+        big
+      />
       <View style={{ gap: 8 }}>
-        <T weight="medium">Has it left your bank account yet?</T>
-        <Segmented label="Has it left your bank account yet?" value={cleared} onChange={setCleared} options={[{ value: 'yes', label: "Yes, it's in my balance" }, { value: 'no', label: 'Not yet' }]} />
+        <T weight="medium">Included in your last Keepwise balance?</T>
+        <Segmented
+          label="Included in your last Keepwise balance?"
+          value={cleared}
+          onChange={setCleared}
+          options={[
+            { value: 'yes', label: "Yes, it's in my balance" },
+            { value: 'no', label: 'Not yet' },
+          ]}
+        />
       </View>
       {cost > 0 ? (
         <Note icon="alert" color={C.red} title={`About ${money(cost)} in interest next month`}>
-          {`You'd leave ${money(card.statementBalance - paid)} of the statement unpaid at ${card.apr}%.${diff > 0 ? ` Safe to use goes up by ${money(diff)} compared with your plan.` : ''}`}
+          {`You'd leave ${money(card.statementBalance - paid)} of the statement unpaid at ${card.apr}%.${diff > 0 ? ` ${money(diff)} stays reserved toward this payment.` : ''}`}
         </Note>
       ) : (
-        <Note title="No interest this month">
+        <Note title="No estimated interest">
           {card.fullBalance > card.statementBalance && paid < card.fullBalance
             ? `Paying the statement in full means the ${money(card.fullBalance - card.statementBalance)} in new charges waits for your next statement, with no interest.`
-            : 'You’re paying the whole statement.'}
+            : 'Check your statement for the exact interest charge.'}
         </Note>
       )}
-      {already ? <T muted size={13}>You already recorded a payment for this due date. This adds another one.</T> : null}
-      <Btn title="Save payment" onPress={save} disabled={paid <= 0} />
+      {already ? (
+        <T muted size={13}>
+          You already recorded a payment for this due date. This adds another one.
+        </T>
+      ) : null}
+      <Btn title="Save payment" onPress={save} disabled={!validMoney(amt) || paid <= 0 || paid > card.fullBalance} />
       {history.length ? (
         <Card pad={14}>
           <H2>Past payments</H2>
@@ -96,24 +159,54 @@ export default function CardPayment() {
 }
 
 function kindLabel(k: PaymentKind) {
-  return k === 'minimum' ? 'Minimum' : k === 'statement' ? 'Statement, paid in full' : k === 'full' ? 'Full balance' : 'Custom amount';
+  return k === 'minimum'
+    ? 'Minimum'
+    : k === 'statement'
+      ? 'Statement, paid in full'
+      : k === 'full'
+        ? 'Full balance'
+        : 'Custom amount';
 }
 
 function Stat({ label, value, sub }: { label: string; value: string; sub: string }) {
   return (
     <View style={{ flex: 1, minWidth: 0 }}>
-      <T muted size={12}>{label}</T>
-      <T size={17} weight="semibold">{value}</T>
-      <T muted size={12}>{sub}</T>
+      <T muted size={12}>
+        {label}
+      </T>
+      <T size={17} weight="semibold">
+        {value}
+      </T>
+      <T muted size={12}>
+        {sub}
+      </T>
     </View>
   );
 }
 
 function Option({ label, value, on, onPress }: { label: string; value: string; on: boolean; onPress: () => void }) {
   return (
-    <Pressable onPress={onPress} accessibilityRole="radio" accessibilityState={{ checked: on }} style={{ flexBasis: '48%', flexGrow: 1, minHeight: 56, borderRadius: 12, padding: 10, borderWidth: 1, borderColor: on ? C.gold : C.line, backgroundColor: on ? C.goldSoft : C.surface }}>
-      <T muted size={13}>{label}</T>
-      <T weight="semibold" size={16}>{value}</T>
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="radio"
+      accessibilityState={{ checked: on }}
+      style={{
+        flexBasis: '48%',
+        flexGrow: 1,
+        minHeight: 56,
+        borderRadius: 12,
+        padding: 10,
+        borderWidth: 1,
+        borderColor: on ? C.gold : C.line,
+        backgroundColor: on ? C.goldSoft : C.surface,
+      }}
+    >
+      <T muted size={13}>
+        {label}
+      </T>
+      <T weight="semibold" size={16}>
+        {value}
+      </T>
     </Pressable>
   );
 }

@@ -30,6 +30,7 @@ export interface Income {
 }
 
 export interface Bill {
+  startDate?: ISODate;
   id: string;
   name: string;
   amount: number;
@@ -93,6 +94,8 @@ export interface Payment {
   /** True once it shows in your bank balance. Until then Keepwise subtracts it for you. */
   cleared: boolean;
   kind: PaymentKind;
+  label?: string;
+  incoming?: boolean;
 }
 
 export interface SavingsAccount {
@@ -132,7 +135,11 @@ export interface LedgerEntry {
 
 export type GroupBy = 'half' | 'paycheck' | 'month';
 
+export type Strategy = 'interest' | 'smallest' | 'emergency' | 'balanced' | 'custom';
 export interface Settings {
+  strategy?: Strategy;
+  priority?: string[];
+  notifications?: boolean;
   safetyFloor: number;
   horizonDays: number;
   groupBy: GroupBy;
@@ -147,6 +154,11 @@ export interface Settings {
 
 export interface KeepwiseData {
   version: 1;
+  reviewed?: boolean;
+  accountName?: string;
+  owner?: string;
+  obligations?: import('./forecast').RawEvent[];
+  trackedFrom?: ISODate;
   balance: { amount: number; asOf: string };
   incomes: Income[];
   bills: Bill[];
@@ -162,7 +174,7 @@ export interface KeepwiseData {
 export const defaultSettings: Settings = {
   safetyFloor: 500,
   horizonDays: 60,
-  groupBy: 'half',
+  groupBy: 'paycheck',
   splitDay: 15,
   countPaychecks: 'expected',
   weeklySpending: 0,

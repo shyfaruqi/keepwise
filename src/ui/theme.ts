@@ -24,7 +24,8 @@ export const WIDE = 900;
 
 export function money(n: number, opts: { sign?: boolean; cents?: boolean } = {}): string {
   const abs = Math.abs(n);
-  const s = abs.toLocaleString('en-US', { minimumFractionDigits: opts.cents ? 2 : 0, maximumFractionDigits: opts.cents ? 2 : 0 });
+  const showCents = opts.cents ?? Math.round(abs * 100) % 100 !== 0;
+  const s = abs.toLocaleString('en-US', { minimumFractionDigits: showCents ? 2 : 0, maximumFractionDigits: showCents ? 2 : 0 });
   if (n < 0) return `−$${s}`;
   return `${opts.sign ? '+' : ''}$${s}`;
 }

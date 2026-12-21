@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
+import { validMoney } from '../core/money';
 import { markPaid } from '../core/actions';
 import { addDays, fmtDay } from '../core/dates';
 import { useStore } from '../state/store';
@@ -26,34 +27,73 @@ export default function MarkPaid() {
   const full = Math.abs(e.amount);
   const save = () => {
     update((d) =>
-      markPaid(d, { targetType: e.type as 'bill', targetId: e.refId, dueDate: e.due, amount: paid, paidOn: day === 'today' ? todayISO : addDays(todayISO, -1), cleared: cleared === 'yes', label: e.label }),
+      markPaid(d, {
+        targetType: e.type as Exclude<typeof e.type, 'spending'>,
+        targetId: e.refId,
+        dueDate: e.due,
+        amount: paid,
+        paidOn: day === 'today' ? todayISO : addDays(todayISO, -1),
+        cleared: cleared === 'yes',
+        label: e.label,
+      }),
     );
     router.back();
   };
   const balanceNow = forecast.bankBalance - forecast.pending - (cleared === 'no' ? paid : 0);
 
   return (
-    <Screen back="Back" title="Mark as paid" footer={<Btn title="Mark as paid" onPress={save} disabled={paid <= 0} />}>
+    <Screen
+      back="Back"
+      title="Mark as paid"
+      footer={<Btn title="Mark as paid" onPress={save} disabled={!validMoney(amt) || paid <= 0 || paid > full} />}
+    >
       <Card>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
           <View>
-            <T size={17} weight="semibold">{e.label}</T>
+            <T size={17} weight="semibold">
+              {e.label}
+            </T>
             <T muted size={13}>{`Due ${fmtDay(e.due)}${e.autopay ? ' · autopay' : ''}`}</T>
           </View>
-          <T size={17} weight="semibold">{money(full)}</T>
+          <T size={17} weight="semibold">
+            {money(full)}
+          </T>
         </View>
       </Card>
-      <Field label="Amount paid" value={amt} onChangeText={setAmt} keyboard="decimal-pad" big hint={paid < full ? `The other ${money(full - paid)} stays on your list as still due.` : 'Paid less? The rest stays on your list as still due.'} />
+      <Field
+        label="Amount paid"
+        value={amt}
+        onChangeText={setAmt}
+        keyboard="decimal-pad"
+        big
+        hint={
+          paid > full
+            ? 'Enter up to the amount due.'
+            : paid < full
+              ? `The other ${money(full - paid)} stays on your list as still due.`
+              : 'Paid less? The rest stays on your list as still due.'
+        }
+      />
       <View style={{ gap: 8 }}>
-        <T muted size={13}>Paid on</T>
+        <T muted size={13}>
+          Paid on
+        </T>
         <View style={{ flexDirection: 'row', gap: 8 }}>
           <Pill title={`Today, ${fmtDay(todayISO).split(', ')[1]}`} on={day === 'today'} onPress={() => setDay('today')} />
           <Pill title="Yesterday" on={day === 'yesterday'} onPress={() => setDay('yesterday')} />
         </View>
       </View>
       <View style={{ gap: 8 }}>
-        <T weight="medium">Has it left your bank account yet?</T>
-        <Segmented label="Has it left your bank account yet?" value={cleared} onChange={setCleared} options={[{ value: 'yes', label: "Yes, it's in my balance" }, { value: 'no', label: 'Not yet' }]} />
+        <T weight="medium">Included in your last Keepwise balance?</T>
+        <Segmented
+          label="Included in your last Keepwise balance?"
+          value={cleared}
+          onChange={setCleared}
+          options={[
+            { value: 'yes', label: "Yes, it's in my balance" },
+            { value: 'no', label: 'Not yet' },
+          ]}
+        />
       </View>
       <Note title="Never counted twice">
         {cleared === 'no'
