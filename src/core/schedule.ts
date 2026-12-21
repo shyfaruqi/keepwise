@@ -27,7 +27,7 @@ export function occurrences(c: Cadence, from: ISODate, to: ISODate): ISODate[] {
       const start = fromISO(from);
       let y = start.getFullYear();
       let m = start.getMonth() - 1; // look one month back so weekend shifts into range are kept
-      for (let i = 0; i < 40; i++) {
+      while (dateInMonth(y, m, 1) <= to) {
         for (const day of days) push(dateInMonth(y, m, day));
         m++;
         if (m > 11) {
@@ -52,7 +52,7 @@ export function occurrences(c: Cadence, from: ISODate, to: ISODate): ISODate[] {
       break;
     }
   }
-  return out.sort();
+  return [...new Set(out)].sort();
 }
 
 /** Payday on a Saturday usually lands Friday; bills due on a weekend usually stay due. */

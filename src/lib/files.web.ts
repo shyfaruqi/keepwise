@@ -12,13 +12,18 @@ export async function saveFile(name: string, content: string | Uint8Array, mimeT
 }
 
 export function pickTextFile(): Promise<string | null> {
-  return new Promise((resolve) => {
+  return new Promise((resolve, reject) => {
     const input = document.createElement('input');
     input.type = 'file';
     input.accept = '.json,application/json';
+    input.oncancel = () => resolve(null);
     input.onchange = async () => {
       const f = input.files?.[0];
-      resolve(f ? await f.text() : null);
+      try {
+        resolve(f ? await f.text() : null);
+      } catch (error) {
+        reject(error);
+      }
     };
     input.click();
   });

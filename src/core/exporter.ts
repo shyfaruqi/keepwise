@@ -1,3 +1,4 @@
+import { schema, type Portfolio } from './schema';
 import { savingsTotal } from './advice';
 import { periodBounds, plannedCardPayment } from './forecast';
 import { cadenceLabel } from './schedule';
@@ -23,13 +24,25 @@ export function workbookSheets(data: KeepwiseData): Sheet[] {
       name: 'Summary',
       widths: [14, 14, 14, 14, 16],
       money: [2, 3, 4],
-      rows: [['From', 'To', 'Money in', 'Money out', 'Put to work'], ...summary.map((h) => [h.start, h.end, h.moneyIn, h.moneyOut, h.putToWork])],
+      rows: [
+        ['From', 'To', 'Money in', 'Money out', 'Put to work'],
+        ...summary.map((h) => [h.start, h.end, h.moneyIn, h.moneyOut, h.putToWork]),
+      ],
     },
     {
       name: 'Bills',
       widths: [24, 12, 22, 10, 10],
       money: [1],
-      rows: [['Bill', 'Amount', 'When', 'Autopay', 'Estimate'], ...data.bills.map((b) => [b.name, b.amount, cadenceLabel(b.cadence), b.autopay ? 'Yes' : 'No', b.estimate ? 'Yes' : 'No'])],
+      rows: [
+        ['Bill', 'Amount', 'When', 'Autopay', 'Estimate'],
+        ...data.bills.map((b) => [
+          b.name,
+          b.amount,
+          cadenceLabel(b.cadence),
+          b.autopay ? 'Yes' : 'No',
+          b.estimate ? 'Yes' : 'No',
+        ]),
+      ],
     },
     {
       name: 'Cards',
@@ -37,7 +50,16 @@ export function workbookSheets(data: KeepwiseData): Sheet[] {
       money: [2, 3, 4, 6],
       rows: [
         ['Card', 'APR %', 'Statement balance', 'Full balance', 'Minimum', 'Due day', 'Planned payment', 'Promo until'],
-        ...data.cards.map((c) => [c.name, c.apr, c.statementBalance, c.fullBalance, c.minimum, c.dueDay, plannedCardPayment(c), c.promoUntil ?? '']),
+        ...data.cards.map((c) => [
+          c.name,
+          c.apr,
+          c.statementBalance,
+          c.fullBalance,
+          c.minimum,
+          c.dueDay,
+          plannedCardPayment(c),
+          c.promoUntil ?? '',
+        ]),
       ],
     },
     {
@@ -49,7 +71,13 @@ export function workbookSheets(data: KeepwiseData): Sheet[] {
         ...data.payments
           .filter((p) => p.targetType === 'card')
           .sort((a, b) => (a.paidOn < b.paidOn ? 1 : -1))
-          .map((p) => [p.paidOn, data.cards.find((c) => c.id === p.targetId)?.name ?? p.targetId, p.amount, p.kind, p.cleared ? 'Yes' : 'Not yet']),
+          .map((p) => [
+            p.paidOn,
+            data.cards.find((c) => c.id === p.targetId)?.name ?? p.targetId,
+            p.amount,
+            p.kind,
+            p.cleared ? 'Yes' : 'Not yet',
+          ]),
         ...data.ledger.filter((e) => e.kind === 'card').map((e) => [e.date, e.label, -e.amount, e.note ?? '', 'Yes']),
       ],
     },
@@ -59,7 +87,10 @@ export function workbookSheets(data: KeepwiseData): Sheet[] {
       money: [1, 4],
       rows: [
         ['Paycheck', 'Amount', 'How often', 'Change from', 'Changes to'],
-        ...data.incomes.flatMap((i) => [[i.name, i.amount, cadenceLabel(i.cadence), '', ''] as (string | number)[], ...i.changes.map((c) => ['', '', '', c.from, c.amount])]),
+        ...data.incomes.flatMap((i) => [
+          [i.name, i.amount, cadenceLabel(i.cadence), '', ''] as (string | number)[],
+          ...i.changes.map((c) => ['', '', '', c.from, c.amount]),
+        ]),
       ],
     },
     {
@@ -79,7 +110,9 @@ export function workbookSheets(data: KeepwiseData): Sheet[] {
       money: [3, 4],
       rows: [
         ['Date', 'Type', 'What', 'Amount', 'Put to work', 'Note'],
-        ...[...data.ledger].sort((a, b) => (a.date < b.date ? 1 : -1)).map((e) => [e.date, e.kind, e.label, e.amount, e.putToWork || '', e.note ?? '']),
+        ...[...data.ledger]
+          .sort((a, b) => (a.date < b.date ? 1 : -1))
+          .map((e) => [e.date, e.kind, e.label, e.amount, e.putToWork || '', e.note ?? '']),
       ],
     },
   ];
@@ -95,15 +128,14 @@ export function historyCsv(data: KeepwiseData): string {
 }
 
 /** The real backup: everything, as JSON. Restore always uses this, never the spreadsheet. */
-export function backupJson(data: KeepwiseData): string {
+export function backupJson(data: KeepwiseData | Portfolio): string {
   return JSON.stringify({ app: 'keepwise', exportedAt: new Date().toISOString(), data }, null, 2);
 }
 
 export function parseBackup(text: string): KeepwiseData {
   const parsed = JSON.parse(text);
   const data = parsed?.app === 'keepwise' ? parsed.data : parsed;
-  if (!data || data.version !== 1 || !Array.isArray(data.bills) || !data.balance) {
-    throw new Error('This file is not a Keepwise backup.');
-  }
-  return data as KeepwiseData;
+  const result = schema.safeParse(data);
+  if (!result.success) throw new Error('This file is not a Keepwise backup.');
+  return result.data;
 }

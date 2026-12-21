@@ -1,0 +1,642 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Keepwise · Screen studies</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #222424;
+      color: #f9f5ed;
+      font: 15px/1.45 system-ui;
+    }
+    main {
+      max-width: 1300px;
+      margin: auto;
+      padding: 24px;
+    }
+    header,
+    nav,
+    section,
+    article {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    header {
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+    nav {
+      margin-bottom: 22px;
+    }
+    button {
+      font: inherit;
+      background: #303030;
+      color: inherit;
+      border: 1px solid #555;
+      border-radius: 30px;
+      padding: 9px 15px;
+      cursor: pointer;
+    }
+    button[aria-pressed='true'],
+    footer {
+      background: #d9b783;
+      color: #171817;
+    }
+    section {
+      gap: 20px;
+      align-items: stretch;
+    }
+    article {
+      flex: 1 0 310px;
+      max-width: 390px;
+      background: #121313;
+      border-radius: 24px;
+      padding: 22px;
+      flex-direction: column;
+      flex-wrap: nowrap;
+      min-height: 570px;
+    }
+    b,
+    small {
+      color: #dab984;
+    }
+    h1,
+    h2,
+    h3 {
+      margin: 4px 0;
+      letter-spacing: -0.04em;
+    }
+    h3 {
+      font-size: 42px;
+    }
+    p {
+      margin: 0;
+      color: #bdb8ad;
+    }
+    .card {
+      background: #1e1f1f;
+      border: 1px solid #313232;
+      border-radius: 16px;
+      padding: 8px 14px;
+    }
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 13px 0;
+      border-bottom: 1px solid #343535;
+    }
+    .row:last-child {
+      border: 0;
+    }
+    footer {
+      margin-top: auto;
+      text-align: center;
+      font-weight: 650;
+      padding: 14px;
+      border-radius: 13px;
+    }
+    aside {
+      font-size: 12px;
+      color: #aca89e;
+      text-align: center;
+      word-spacing: 10px;
+      margin-top: 14px;
+    }
+    svg {
+      width: 100%;
+    }
+    .desktop {
+      max-width: none;
+      display: grid;
+      grid-template-columns: 165px 2fr 3fr;
+      gap: 22px;
+    }
+    .desktop .row {
+      padding: 18px 0;
+    }
+    @media (max-width: 760px) {
+      main {
+        padding: 12px;
+      }
+      .desktop {
+        display: flex;
+      }
+      article {
+        min-width: 0;
+        flex-basis: 100%;
+      }
+    }
+    body {
+      background: radial-gradient(ellipse at 55% 0, #33413e, #171b1c 65%);
+      min-height: 100vh;
+    }
+    main {
+      max-width: 1320px;
+    }
+    section {
+      justify-content: center;
+    }
+    article {
+      box-shadow: 0 18px 50px #080e1080;
+      border: 1px solid #464944;
+      background: linear-gradient(165deg, #1c2222, #111516 38%);
+      padding: 20px;
+      gap: 14px;
+      border-radius: 34px;
+    }
+    h3 {
+      font: 650 50px/1.08 system-ui;
+      letter-spacing: -0.06em;
+    }
+    header p {
+      font-size: 13px;
+    }
+    .top,
+    .bar,
+    .tabs,
+    .actions,
+    .key {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .top {
+      font-weight: 650;
+    }
+    .bar {
+      font-size: 12px;
+      padding: 0 7px 6px;
+    }
+    .top button,
+    .actions button {
+      font-size: 13px;
+      background: #272d2d;
+      border: 0;
+      padding: 11px 14px;
+    }
+    .top button:last-child,
+    .actions button:first-child {
+      background: #f1ca8a;
+      color: #1b1b19;
+    }
+    .actions button {
+      flex: 1;
+      font-weight: 600;
+    }
+    .tabs {
+      margin-top: auto;
+      border-radius: 36px;
+      background: #272c2c;
+      padding: 6px;
+      border: 1px solid #484d4d;
+      gap: 0;
+    }
+    .tabs button {
+      padding: 6px 0;
+      flex: 1;
+      font-size: 10px;
+      border: 0;
+      background: none;
+      color: #cecfc9;
+    }
+    .tabs button.active {
+      background: #42433c;
+      color: #f6cc8e;
+    }
+    .tabs svg {
+      display: block;
+      height: 23px;
+      width: 100%;
+      margin-bottom: 3px;
+    }
+    .android .tabs {
+      background: #202726;
+      margin: auto -20px -20px;
+      border: 0;
+      padding: 12px 10px 24px;
+      border-radius: 0 0 32px 32px;
+    }
+    .android .tabs .active {
+      background: none;
+    }
+    .android .active svg {
+      background: #524633;
+      border-radius: 22px;
+    }
+    .chart {
+      border-radius: 20px;
+      background: #1e2727;
+      padding: 14px;
+    }
+    .key {
+      font-size: 12px;
+      color: #b8beb7;
+    }
+    .mint {
+      color: #9cdec2;
+    }
+    .label {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #b0b7b0;
+    }
+    .track {
+      display: flex;
+      height: 9px;
+      border-radius: 9px;
+      overflow: hidden;
+      gap: 3px;
+      margin: 12px 0;
+    }
+    .track i {
+      background: #a0ddc2;
+      width: 32%;
+    }
+    .track i + i {
+      background: #e6bd7f;
+      width: 52%;
+    }
+    .track i + i + i {
+      background: #9ea8bc;
+      width: 16%;
+    }
+    .sheet {
+      background: #222828;
+      padding: 16px;
+      border-radius: 22px;
+    }
+    .sheet input,
+    .sheet select {
+      background: #151919;
+      color: #fff;
+      padding: 13px;
+      border-radius: 12px;
+      border: 1px solid #424848;
+      font: inherit;
+      width: 100%;
+      margin: 6px 0 14px;
+    }
+    .sheet label {
+      font-size: 13px;
+      color: #c0c5c3;
+    }
+    .sheet button {
+      font-size: 13px;
+      margin: 0 5px 10px 0;
+    }
+    .action {
+      background: #efc480;
+      color: #151616;
+      width: 100%;
+      font-weight: 650;
+    }
+    .phone p {
+      font-size: 13px;
+    }
+    .phone .row {
+      font-size: 14px;
+    }
+    .phone .card {
+      background: #1d2222;
+    }
+    .phone small {
+      font-weight: 500;
+    }
+    .phone .row span:last-child {
+      font-variant-numeric: tabular-nums;
+    }
+    .phone {
+      min-height: 780px;
+    }
+    .phone .top button {
+      padding: 10px 13px;
+    }
+    .phone svg text {
+      font: 11px system-ui;
+      fill: #b9bfb9;
+    }
+    #os {
+      background: #1b2222;
+      color: #f1ca8a;
+      border-radius: 24px;
+      padding: 10px;
+      border: 1px solid #505454;
+    }
+    main > header p {
+      display: none;
+    }
+  </style>
+  <main>
+    <header>
+      <h1>Keepwise <small> / Screen studies</small></h1>
+      <p>Choose a workflow to compare screens</p>
+      <select aria-label="Platform" id="os">
+        <option>iOS</option>
+        <option>Android</option>
+      </select>
+    </header>
+    <nav></nav>
+    <section></section>
+  </main>
+  <script>
+    const groups = {
+      Start: [
+        [
+          'Set up checking',
+          'Step 1 of 5',
+          'Checking|$2,000;Paychecks|Add;Commitments|Add;Safety buffer|$500;Review|Pending',
+          'Enter balance',
+        ],
+        [
+          'Review plan',
+          'Estimate · $1,340',
+          'Joint checking|$4,200;Income sources|2;Commitments|5;Weekly spending|$0;Safety buffer|$500',
+          'Confirm my plan',
+        ],
+        ['Sample plan', 'Demo · Changes stay here', 'Checking|$4,200;Internet|−$80;Paycheck|+$3,050', 'Exit demo'],
+      ],
+      Daily: [
+        [
+          'Today',
+          'Safe to spend~$1,340',
+          'Checking|$4,200;Pending|−$180;Reserved|−$2,180;Safety buffer|−$500;Available|$1,340',
+          'Update balance',
+        ],
+        [
+          'Update balance',
+          'Select only items in this balance',
+          'Bank balance|$4,200;✓ Mortgage|$1,850;○ Electricity|$180;✓ Internet|$80;Adjusted|$4,020',
+          'Save balance',
+        ],
+        [
+          'Try a purchase',
+          'Purchase · Jan 4~$750',
+          'Available now|$1,340;After purchase|$590;New low|$1,090;Safety buffer|$500',
+          'Add to plan',
+        ],
+      ],
+      Plan: [
+        ['Plan', 'Joint checking · Family', 'Checking accounts|2;Paychecks|2;Bills|3;Credit cards|2;Loans|1', 'Add a bill'],
+        ['Checking accounts', 'Joint checking', 'Family|$4,200;Personal|$700;Transfer to personal|$200', 'Record transfer'],
+        ['Edit paycheck', 'Sam · Personal', 'Amount|$2,800;Schedule|Every 2 weeks;Anchor|Jan 8;Changes|2', 'Save paycheck'],
+      ],
+      Calendar: [
+        [
+          'Pay periods',
+          'Periods   /   Month   /   List',
+          'Now to Jan 7|$1,840;Jan 8 to 14|$2,888;Jan 15 to 21|$6,953',
+          'View transactions',
+        ],
+        [
+          'January',
+          'Closing balance · Tap a date',
+          '1 Fri|$1,840;2 Sat|$1,840;3 Sun|$1,840;4 Mon|$1,840;8 Fri|$4,640',
+          'View day',
+        ],
+        ['Transactions', 'January 8', 'Paycheck|+$2,800;Starting balance|$1,840;Closing balance|$4,640', 'View plan'],
+      ],
+      Payments: [
+        ['Mark as paid', 'Electricity~$180', 'Paid today|$100;Still due|$80;In last balance|No', 'Save payment'],
+        ['Card payment', 'Visa~$1,340', 'Minimum|$35;Statement|$1,340;Custom|$500;Still planned|$840', 'Save payment'],
+        ['Allocate money', 'Highest interest first', 'Visa · 24.99%|$270;Car loan · 8%|$1,070;Unallocated|$0', 'Record payments'],
+      ],
+      Manage: [
+        ['Goals', 'Saved~$2,580', 'Emergency fund|49%;Insurance|50%;Car loan|38 left', 'Add goal'],
+        [
+          'Settings',
+          'Joint checking',
+          'Safety buffer|$500;Look ahead|60 days;Strategy|Interest;Reminders|Off;History|View',
+          'Backup and restore',
+        ],
+        [
+          'Restore preview',
+          'Review before replacing',
+          'Accounts|2;Bills|5;Payments|21;Current plan|Recoverable',
+          'Confirm replacement',
+        ],
+      ],
+      Recovery: [
+        ['Storage unavailable', 'Your saved data has not been replaced', 'Retry loading|›;Previous snapshot|Recover', 'Retry'],
+        ['History', 'December', 'Paycheck|+$3,050;Mortgage|−$2,100;Visa|−$1,340', 'Export workbook'],
+        ['Pay changes', 'Your paycheck', 'Oct 16|$3,050;Jan 1|$2,800', 'Add change'],
+      ],
+      'Review changes': [
+        [
+          'Shared revision',
+          'Check before importing',
+          'Account|Household;Balance|$4,200 → $4,120;Payments|21 → 22;Bills|3 → 3;Current plan|Kept separately',
+          'Import as copy',
+        ],
+        [
+          'Calendar',
+          'Tap the curve to inspect a date',
+          'Range|30 / 60 / 90 days;Jan 8 low|$1,840;Jan 8 close|$4,640;Paycheck|+$2,800',
+          'Show day',
+        ],
+        ['Payment review', 'Awaiting clearance', 'Internet|$80;Power|$180;In your bank|Select individually', 'Update balance'],
+      ],
+      'Desktop editor': [
+        ['Checking', 'Live preview~$1,160', 'Before|$1,340;After|$1,160;Low|$1,660;Buffer|$500', 'Review changes'],
+        ['Edit bill', 'Right panel', 'Name|Electricity;Amount|$180;Next due|Dec 26;Repeat|Monthly', 'Save'],
+        ['Upcoming', 'Joint checking', 'Internet|$80;Electricity|$180;Mortgage|$1,920', 'View calendar'],
+      ],
+      'Backup recovery': [
+        [
+          'Storage unavailable',
+          'Original data untouched',
+          'Retry loading|Retry;Older revision|Recover;Backup file|Choose',
+          'Select backup',
+        ],
+        [
+          'Confirm recovery',
+          'Selected backup',
+          'Checking accounts|2;Original data|Replaced after confirmation',
+          'Recover from file',
+        ],
+      ],
+      Windows: [],
+    };
+    const rows = (s) =>
+      '<div class="card">' +
+      s
+        .split(';')
+        .map(
+          (x) =>
+            '<div class="row">' +
+            x
+              .split('|')
+              .map((t) => '<span>' + t + '</span>')
+              .join('') +
+            '</div>',
+        )
+        .join('') +
+      '</div>';
+    const icons = [
+      'M3 10L12 3L21 10V21H15V14H9V21H3Z',
+      'M4 5H20V21H4Z M4 10H20 M8 3V7 M16 3V7 M8 14H10 M14 14H16',
+      'M4 3H20V21L16 18L12 21L8 18L4 21Z M8 8H16 M8 12H14',
+      'M3 18L10 11L14 15L21 6 M15 6H21V12',
+      'M3 6H21 M3 12H21 M3 18H21 M8 4V8 M16 10V14 M9 16V20',
+    ];
+    const tabs = (selected = 0) =>
+      '<div class="tabs">' +
+      ['Today', 'Calendar', 'Plan', 'Goals', 'Settings']
+        .map(
+          (n, i) =>
+            '<button class="' +
+            (i === selected ? 'active' : '') +
+            '" onclick="show(\'' +
+            ['Daily', 'Calendar', 'Plan', 'Manage', 'Manage'][i] +
+            '\')"><svg viewBox="0 0 24 24"><path d="' +
+            icons[i] +
+            '" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round" stroke-linecap="round"/></svg>' +
+            n +
+            '</button>',
+        )
+        .join('') +
+      '</div>';
+    const chart =
+      '<div class="chart"><div class="top">Balance forecast <small>30 days ⌄</small></div><svg viewBox="0 0 320 152"><defs><linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f2c57d" stop-opacity=".35"/><stop offset="1" stop-color="#f2c57d" stop-opacity=".01"/></linearGradient></defs><path d="M3 40H316 M3 78H316 M3 116H316" stroke="#384342"/><path d="M3 50H42V58H86V93H145V39H178V52H220V21H264V46H316V128H3Z" fill="url(#fade)"/><path d="M3 50H42V58H86V93H145V39H178V52H220V21H264V46H316" stroke="#f1c783" stroke-width="2.6" fill="none"/><path d="M3 117H316" stroke="#f38f77" stroke-dasharray="4 4"/><g fill="#9cdec2"><circle cx="145" cy="39" r="4"/><circle cx="220" cy="21" r="4"/></g><circle cx="86" cy="93" r="5" fill="#f4c580"/><text x="92" y="84">$1,840</text><text x="3" y="143">Today</text><text x="124" y="143">Jan 8</text><text x="202" y="143">Jan 15</text><text x="278" y="143">Jan 21</text></svg><div class="key"><span class="mint">● Payday</span><span>Low · Jan 1</span><span style="color:#f99a8b">┄ $500 floor</span></div></div>';
+    function daily() {
+      const android = document.querySelector('#os').value === 'Android';
+      const phone = (body, i) =>
+        '<article class="phone ' +
+        (android ? 'android' : '') +
+        '"><div class="bar"><strong>9:41</strong><span>▴▴▴ &nbsp; ◉ &nbsp; ▰</span></div>' +
+        body +
+        tabs(i) +
+        '</article>';
+      document.querySelector('section').innerHTML =
+        phone(
+          `
+ <div class="top">◒ &nbsp; Joint checking ⌄ <button onclick="focusCard(2)">Share ↗</button></div>
+ <div><div class="label">Safe to spend</div><h3>$1,340<span style="color:#929d94;font-size:28px">.00</span></h3><p>Until <b>Friday, Jan 8</b> · Updated 9:38 AM</p></div>
+ <div><div class="key">Checking <strong>$4,200</strong></div><div class="track"><i></i><i></i><i></i></div><div class="key"><span class="mint">$1,340 free</span><b>$2,180 bills</b><span>$680 held</span></div></div>
+ <div class="actions"><button onclick="show('Reconcile')">Update balance</button><button onclick="show('Try a purchase')">Try a purchase</button></div>` +
+            chart +
+            `
+ <div class="top">Before payday<button onclick="focusCard(1)">＋ Add bill</button></div>` +
+            rows('Internet · Dec 22|−$80;Power · Dec 26|−$180;Mortgage · Jan 1|−$1,920'),
+          0,
+        ) +
+        phone(
+          `<div class="top"><h2>Add bill</h2><small>Joint checking</small></div><p>Choose a common bill or enter your own.</p>
+ <div class="sheet"><button onclick="preset('Rent')">⌂ Rent</button><button onclick="preset('Electricity')">ϟ Power</button><button onclick="preset('Internet')">◎ Internet</button>
+ <label>Bill name<input id="bill" value="Electricity"></label><label>Amount<input type="number" id="amt" value="180" oninput="preview()"></label><label>Next due<input type="date" value="2026-12-26"></label><label>Repeat<select><option>Every month</option><option>Once</option><option>Weekly</option></select></label>
+ <div class="row">Autopay <input type="checkbox" style="width:22px;margin:0"></div></div><div class="chart"><small>PREVIEW</small><h2 id="cost">$1,160 left to spend</h2><p>After adding this bill to your plan.</p></div><button class="action" onclick="this.textContent='Added to preview ✓'">Add bill</button>`,
+          2,
+        ) +
+        phone(
+          `<div class="top"><h2>Share plan</h2><small>Joint checking</small></div>
+ <div class="chart"><div class="label">Summary preview</div><h3>$1,340</h3><p>Available until Jan 8 · Updated Dec 21</p></div>
+ <button class="action" onclick="this.textContent='Summary selected ✓'">Share summary ↗</button>
+ <div class="sheet"><div class="top">Shared folder <small>OneDrive / Drive</small></div><p>Choose a synced folder on Windows. Review new versions before importing.</p>` +
+            rows('Home PC · 9:38 AM|Current;Laptop · 8:32 AM|Review') +
+            `<button onclick="this.textContent='Folder picker preview'">Choose folder</button></div>
+ <div class="sheet"><h2>Send a copy</h2><p>Includes balances, bills and account history. Only share with someone you trust.</p><br><button onclick="this.textContent='Copy selected ✓'">Export plan</button><button onclick="show('Recovery')">Import copy</button></div>`,
+          0,
+        );
+    }
+    function focusCard(i) {
+      document.querySelectorAll('.phone')[i].scrollIntoView({ behavior: 'smooth', block: 'center' });
+      document
+        .querySelectorAll('.phone')
+        [i].animate([{ outline: '2px solid #eccc88' }, { outline: '2px solid transparent' }], 1000);
+    }
+    function preset(name) {
+      document.querySelector('#bill').value = name;
+    }
+    function preview() {
+      document.querySelector('#cost').textContent =
+        String.fromCharCode(36) + (1340 - Number(document.querySelector('#amt').value)).toLocaleString() + ' left to spend';
+    }
+    groups.Reconcile = groups.Daily;
+    document.querySelector('#os').onchange = () => show('Daily');
+    function tryPurchase() {
+      document.querySelector('section').innerHTML =
+        '<article class="phone"><div class="top"><button onclick="show(\'Daily\')">‹ Discard</button><small>PREVIEW ONLY</small></div><h2>Try a purchase</h2><p>Nothing changes until you add this to your plan.</p><div class="sheet"><label>How much?<input id="price" type="number" min="0" value="750" oninput="compare()"></label><label>When?<select id="when" onchange="compare()"><option>Today · Dec 21</option><option>After payday · Jan 9</option></select></label></div><div id="result"></div><button class="action" onclick="this.textContent=\'Added in mockup ✓\'">Add to plan</button></article><article class="phone"><small>COMPARE DATES</small><h2>Timing matters</h2><p>Compare the same $750 purchase before and after payday.</p>' +
+        rows('Dec 21 · Buy today|$590 free;Jan 9 · After payday|$1,340 free') +
+        chart +
+        '<p>The Jan 1 low point comes before the later purchase. Your available amount today stays the same in this example.</p><button onclick="show(\'Daily\')">Back to Today</button></article>';
+      compare();
+    }
+    function compare() {
+      const n = Math.max(0, Number(document.querySelector('#price').value)),
+        later = document.querySelector('#when').selectedIndex;
+      const low = Math.min(1840, (later ? 3800 : 1840) - n),
+        safe = Math.max(0, low - 500),
+        shift = Math.min(75, n / 25);
+      const money = (n) => String.fromCharCode(36) + n.toLocaleString();
+      document.querySelector('#result').innerHTML =
+        '<div class="chart"><div class="label">' +
+        (low < 500 ? 'Below your buffer' : 'Available after purchase') +
+        '</div><h2 style="color:' +
+        (low < 500 ? '#f99a8b' : '#a2dbbd') +
+        '">' +
+        money(low < 500 ? 500 - low : safe) +
+        '</h2><svg viewBox="0 0 300 144"><path d="M2 28H48V52H126V14H172V32H244V5H298" stroke="#c0c8c6" stroke-width="2" stroke-dasharray="4 4" fill="none"/><path d="' +
+        (later ? 'M2 28H48V52H126V14H172' : 'M2 ' + (28 + shift) + 'H48V' + (52 + shift) + 'H126V' + (14 + shift) + 'H172') +
+        'V' +
+        (32 + shift) +
+        'H244V' +
+        (5 + shift) +
+        'H298" stroke="#e7bd7f" stroke-width="3" fill="none"/><text x="4" y="141">Today</text><text x="120" y="141">Payday</text><text x="248" y="141">Jan 20</text></svg><div class="key">┄ Current plan <b>━ With purchase</b></div></div>' +
+        rows('Available|$1,340 → ' + money(safe) + ';Lowest balance|$1,840 → ' + money(low) + ';Buffer|$500');
+    }
+    groups['Try a purchase'] = [];
+    function show(name) {
+      document.querySelectorAll('nav button').forEach((b) => b.setAttribute('aria-pressed', b.textContent === name));
+      if (name === 'Try a purchase') return tryPurchase();
+      if (name === 'Daily') return daily();
+      document.querySelector('section').innerHTML =
+        name === 'Windows'
+          ? '<article class="desktop"><div><h2>Keepwise</h2>' +
+            rows('Today;Calendar;Plan;Goals;Settings') +
+            '</div><div><h2>Today</h2><p>Safe to spend</p><h3>$1,340</h3>' +
+            rows(groups.Daily[0][2]) +
+            '<footer>Update balance</footer></div><div><h2>Forecast · 60 days</h2><p>Click a day to inspect its low and closing balance.</p><svg viewBox="0 0 450 150"><path d="M0 50 H60 V70 H130 V112 H170 V37 H230 V70 H320 V20 H390 V60 H450" stroke="#d9b783" fill="none" stroke-width="3"/><path d="M0 135H450" stroke="#ee9077" stroke-dasharray="5 4"/></svg><div class="key"><span>Jan 1 · Low $1,840</span><button>30 / 60 / 90 days</button></div>' +
+            rows('Dec 22 · Internet|−$80;Dec 26 · Power|−$180;Jan 1 · Mortgage|−$1,920;Jan 8 · Paycheck|+$2,800') +
+            '</div></article>'
+          : groups[name]
+              .map(
+                ([title, hero, list, cta]) =>
+                  '<article><small>KEEPWISE &nbsp; / &nbsp; ' +
+                  name.toUpperCase() +
+                  '</small><h2>' +
+                  title +
+                  '</h2><p>' +
+                  hero.split('~')[0] +
+                  '</p><h3>' +
+                  (hero.split('~')[1] || '') +
+                  '</h3>' +
+                  rows(list) +
+                  '<footer>' +
+                  cta +
+                  '</footer>' +
+                  tabs(name === 'Plan' ? 2 : name === 'Calendar' ? 1 : 0) +
+                  '</article>',
+              )
+              .join('');
+    }
+    for (const name of [
+      'Daily',
+      'Try a purchase',
+      ...Object.keys(groups).filter((n) => n !== 'Daily' && n !== 'Try a purchase'),
+    ]) {
+      let b = document.createElement('button');
+      b.textContent = name;
+      b.onclick = () => show(name);
+      document.querySelector('nav').append(b);
+    }
+    show('Daily');
+  </script>
+</html>

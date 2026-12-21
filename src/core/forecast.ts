@@ -1,3 +1,4 @@
+import { cents, dollars, total } from './money';
 import { addDays, dateInMonth, fromISO, type ISODate, toISO } from './dates';
 import { shiftedOccurrences, occurrences } from './schedule';
 import type { CreditCard, Income, KeepwiseData, Payment, TargetType } from './types';
@@ -54,7 +55,7 @@ export interface Forecast {
   keepItems: ForecastEvent[];
   shortfall: { amount: number; date: ISODate } | null;
   periods: Period[];
-  daily: { date: ISODate; balance: number }[];
+  daily: { date: ISODate; balance: number; low: number }[];
 }
 
 export const paymentKey = (type: TargetType, id: string, due: ISODate) => `${type}:${id}:${due}`;
@@ -101,27 +102,56 @@ export function nextDueDate(day: number, from: ISODate): ISODate {
   return dateInMonth(d.getFullYear(), d.getMonth() + 1, day);
 }
 
-interface RawEvent extends Omit<ForecastEvent, 'balanceAfter'> {}
+export type RawEvent = Omit<ForecastEvent, 'balanceAfter'>;
 
 function paidMap(payments: Payment[]) {
   const m = new Map<string, number>();
-  for (const p of payments) m.set(paymentKey(p.targetType, p.targetId, p.dueDate), (m.get(paymentKey(p.targetType, p.targetId, p.dueDate)) ?? 0) + p.amount);
+  for (const p of payments)
+    m.set(
+      paymentKey(p.targetType, p.targetId, p.dueDate),
+      total([m.get(paymentKey(p.targetType, p.targetId, p.dueDate)) ?? 0, p.amount]),
+    );
   return m;
 }
 
 /** Every scheduled money movement in a window, before paid items are removed. */
 export function scheduledEvents(data: KeepwiseData, from: ISODate, to: ISODate): RawEvent[] {
+  if (to < from) return [];
   const ev: RawEvent[] = [];
   const base = { overdue: false, autopay: false, estimate: false };
   for (const inc of data.incomes) {
     for (const o of shiftedOccurrences(inc.cadence, inc.weekend, from, to)) {
-      ev.push({ ...base, autopay: true, key: paymentKey('income', inc.id, o.due), date: o.on, due: o.due, type: 'income', refId: inc.id, label: inc.name, sub: 'Paycheck', amount: incomeAmountOn(inc, o.due) });
+      ev.push({
+        ...base,
+        autopay: true,
+        key: paymentKey('income', inc.id, o.due),
+        date: o.on,
+        due: o.due,
+        type: 'income',
+        refId: inc.id,
+        label: inc.name,
+        sub: 'Paycheck',
+        amount: incomeAmountOn(inc, o.due),
+      });
     }
   }
   for (const b of data.bills) {
     for (const o of shiftedOccurrences(b.cadence, b.weekend, from, to)) {
+      if (b.startDate && o.due < b.startDate) continue;
       if (b.endDate && o.due > b.endDate) continue;
-      ev.push({ ...base, autopay: b.autopay, estimate: b.estimate, key: paymentKey('bill', b.id, o.due), date: o.on, due: o.due, type: 'bill', refId: b.id, label: b.name, sub: b.autopay ? 'Bill · autopay' : b.estimate ? 'Bill · estimated' : 'Bill', amount: -b.amount });
+      ev.push({
+        ...base,
+        autopay: b.autopay,
+        estimate: b.estimate,
+        key: paymentKey('bill', b.id, o.due),
+        date: o.on,
+        due: o.due,
+        type: 'bill',
+        refId: b.id,
+        label: b.name,
+        sub: b.autopay ? 'Bill · autopay' : b.estimate ? 'Bill · estimated' : 'Bill',
+        amount: -b.amount,
+      });
     }
   }
   for (const c of data.cards) {
@@ -131,21 +161,69 @@ export function scheduledEvents(data: KeepwiseData, from: ISODate, to: ISODate):
       // The next statement is known. Later months assume a similar statement, or the minimum on a minimum plan.
       const amt = i === 0 ? plannedCardPayment(c) : c.plan === 'minimum' ? c.minimum : Math.max(plannedCardPayment(c), c.minimum);
       if (amt <= 0) return;
-      const planLabel = c.plan === 'minimum' ? 'minimum' : c.plan === 'full' ? 'full balance' : c.plan === 'custom' ? 'set amount' : 'pay statement';
-      ev.push({ ...base, estimate: i > 0, key: paymentKey('card', c.id, due), date: due, due, type: 'card', refId: c.id, label: c.name, sub: `Card · ${planLabel}`, amount: -amt });
+      const planLabel =
+        c.plan === 'minimum'
+          ? 'minimum'
+          : c.plan === 'full'
+            ? 'full balance'
+            : c.plan === 'custom'
+              ? 'set amount'
+              : 'pay statement';
+      ev.push({
+        ...base,
+        estimate: i > 0,
+        key: paymentKey('card', c.id, due),
+        date: due,
+        due,
+        type: 'card',
+        refId: c.id,
+        label: c.name,
+        sub: `Card · ${planLabel}`,
+        amount: -amt,
+      });
     });
   }
+  const allocated = paidMap(data.payments);
   for (const l of data.loans) {
     if (l.paymentsLeft <= 0) continue;
-    const dues = occurrences({ kind: 'monthly', day: l.dueDay }, from, to).slice(0, l.paymentsLeft);
-    dues.forEach((due) => {
-      const made = l.totalPayments ? l.totalPayments - l.paymentsLeft + 1 : null;
-      ev.push({ ...base, autopay: true, key: paymentKey('loan', l.id, due), date: due, due, type: 'loan', refId: l.id, label: l.name, sub: made ? `Payment ${made} of ${l.totalPayments}` : 'Loan payment', amount: -l.payment });
+    const carried = (data.obligations ?? []).filter((e) => {
+      if (e.type !== 'loan' || e.refId !== l.id || e.date >= from) return false;
+      const paid = allocated.get(e.key) ?? 0;
+      return paid > 0 && paid < Math.abs(e.amount);
+    }).length;
+    const dues = occurrences({ kind: 'monthly', day: l.dueDay }, from, to)
+      .filter((due) => !l.countedThrough || due > l.countedThrough)
+      .filter((due) => (allocated.get(paymentKey('loan', l.id, due)) ?? 0) < l.payment)
+      .slice(0, Math.max(0, l.paymentsLeft - carried));
+    dues.forEach((due, i) => {
+      const made = l.totalPayments ? l.totalPayments - l.paymentsLeft + carried + i + 1 : null;
+      ev.push({
+        ...base,
+        autopay: true,
+        key: paymentKey('loan', l.id, due),
+        date: due,
+        due,
+        type: 'loan',
+        refId: l.id,
+        label: l.name,
+        sub: made ? `Payment ${made} of ${l.totalPayments}` : 'Loan payment',
+        amount: -l.payment,
+      });
     });
   }
   for (const o of data.oneTimes) {
     if (o.date >= from && o.date <= to) {
-      ev.push({ ...base, key: paymentKey('oneTime', o.id, o.date), date: o.date, due: o.date, type: 'oneTime', refId: o.id, label: o.name, sub: o.amount >= 0 ? 'One-time · money in' : 'One-time', amount: o.amount });
+      ev.push({
+        ...base,
+        key: paymentKey('oneTime', o.id, o.date),
+        date: o.date,
+        due: o.date,
+        type: 'oneTime',
+        refId: o.id,
+        label: o.name,
+        sub: o.amount >= 0 ? 'One-time · money in' : 'One-time',
+        amount: o.amount,
+      });
     }
   }
   return ev;
@@ -157,65 +235,74 @@ export function buildForecast(data: KeepwiseData, todayISO: ISODate): Forecast {
   const asOfDate = toISO(new Date(data.balance.asOf));
   const paid = paidMap(data.payments);
 
-  const pending = data.payments.filter((p) => !p.cleared).reduce((a, p) => a + p.amount, 0);
-
-  // Things that happened between your last balance update and today.
-  let assumed = 0;
-  const overdue: RawEvent[] = [];
-  if (asOfDate < todayISO) {
-    const gapStart = addDays(asOfDate, 1);
-    for (const e of scheduledEvents(data, gapStart, addDays(todayISO, -1))) {
-      const left = remaining(e, paid);
-      if (left === 0) continue;
-      if (e.type === 'income') {
-        if (s.countPaychecks === 'expected') assumed += left;
-      } else if (e.autopay || e.type === 'oneTime') {
-        assumed += left;
-      } else {
-        overdue.push({ ...e, amount: left, date: todayISO, overdue: true, sub: `Overdue · was due ${e.due.slice(5).replace('-', '/')}` });
-      }
-    }
-  }
-
-  const start = data.balance.amount - pending + assumed;
-
-  const raw: RawEvent[] = [...overdue];
-  for (const e of scheduledEvents(data, todayISO, horizonEnd)) {
-    if (e.type === 'income' && s.countPaychecks === 'arrived') continue;
+  const pending = total(data.payments.filter((p) => !p.cleared && !p.incoming && p.targetType !== 'income').map((p) => p.amount));
+  const raw: RawEvent[] = [];
+  const assumedAmounts: number[] = [];
+  const past = scheduledEvents(data, data.trackedFrom ?? addDays(asOfDate, 1), addDays(todayISO, -1));
+  const scheduled = scheduledEvents(data, todayISO, horizonEnd);
+  // An occurrence frozen on first allocation or rollover takes precedence over a regenerated schedule.
+  const byKey = new Map([...past, ...scheduled, ...(data.obligations ?? [])].map((e) => [e.key, e]));
+  for (const e of byKey.values()) {
+    if (e.date > horizonEnd || (e.type === 'income' && s.countPaychecks === 'arrived')) continue;
     const left = remaining(e, paid);
-    if (left === 0) continue;
-    raw.push({ ...e, amount: left });
+    if (!left) continue;
+    if (e.date < todayISO) {
+      if ((e.autopay && !paid.has(e.key)) || left > 0) {
+        if (e.date > asOfDate || (left < 0 && e.date === asOfDate)) assumedAmounts.push(left);
+      } else {
+        raw.push({ ...e, amount: left, date: todayISO, overdue: true, sub: 'Overdue · ' + e.due });
+      }
+    } else raw.push({ ...e, amount: left });
   }
+  const assumed = total(assumedAmounts);
+  const start = total([data.balance.amount, -pending, assumed]);
   if (s.weeklySpending > 0) {
     for (let d = todayISO; d <= horizonEnd; d = addDays(d, 7)) {
-      raw.push({ key: `spending:${d}`, date: d, due: d, type: 'spending', refId: 'spending', label: 'Everyday spending', sub: 'Groceries, gas and the like', amount: -s.weeklySpending, overdue: false, autopay: false, estimate: true });
+      raw.push({
+        key: `spending:${d}`,
+        date: d,
+        due: d,
+        type: 'spending',
+        refId: 'spending',
+        label: 'Everyday spending',
+        sub: 'Groceries, gas and the like',
+        amount: -s.weeklySpending,
+        overdue: false,
+        autopay: false,
+        estimate: true,
+      });
     }
   }
   // Same day: money out before money in, so the low point is never hidden by a payday.
   raw.sort((a, b) => (a.date === b.date ? a.amount - b.amount : a.date < b.date ? -1 : 1));
 
-  let bal = start;
+  let minor = cents(start);
   let lowest = { amount: start, date: todayISO };
   const events: ForecastEvent[] = raw.map((e) => {
-    bal = round2(bal + e.amount);
+    minor += cents(e.amount);
+    const bal = dollars(minor);
     if (bal < lowest.amount) lowest = { amount: bal, date: e.date };
     return { ...e, balanceAfter: bal };
   });
 
   const floor = s.safetyFloor;
-  const safeToUse = Math.max(0, Math.floor(lowest.amount - floor));
+  const safeToUse = Math.max(0, dollars(cents(lowest.amount) - cents(floor)));
   const nextPayday = events.find((e) => e.type === 'income' && e.amount > 0) ?? null;
-  const safeUntil = nextPayday ? nextPayday.date : lowest.date !== todayISO ? lowest.date : null;
+  const safeUntil = nextPayday?.date ?? null;
   const keepUntil = nextPayday ? nextPayday.date : lowest.date;
-  const keepItems = events.filter((e) => e.amount < 0 && e.date < keepUntil);
+  const keepItems = events.filter((e) => e.amount < 0 && e.date <= keepUntil);
   const shortfall = lowest.amount < floor ? { amount: round2(floor - lowest.amount), date: lowest.date } : null;
 
-  const daily: { date: ISODate; balance: number }[] = [];
+  const daily: Forecast['daily'] = [];
   let i = 0;
   let running = start;
   for (let d = todayISO; d <= horizonEnd; d = addDays(d, 1)) {
-    while (i < events.length && events[i].date === d) running = events[i++].balanceAfter;
-    daily.push({ date: d, balance: running });
+    let low = running;
+    while (i < events.length && events[i].date === d) {
+      running = events[i++].balanceAfter;
+      low = Math.min(low, running);
+    }
+    daily.push({ date: d, balance: running, low });
   }
 
   return {
@@ -241,16 +328,19 @@ export function buildForecast(data: KeepwiseData, todayISO: ISODate): Forecast {
 function remaining(e: RawEvent, paid: Map<string, number>): number {
   const p = paid.get(e.key) ?? 0;
   if (p === 0) return e.amount;
-  // Any payment on a card or loan settles that month: you chose how much to pay.
-  if (e.type === 'card' || e.type === 'loan' || e.type === 'income' || e.type === 'oneTime') return 0;
-  const left = Math.abs(e.amount) - p;
+  if (e.type === 'income') return 0;
+  const left = dollars(cents(Math.abs(e.amount)) - cents(p));
   return left <= 0.005 ? 0 : Math.sign(e.amount) * round2(left);
 }
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
 /** Split the look-ahead into half-months (1st to split day, then to month end), or whole months. */
-export function periodBounds(d: ISODate, splitDay: number, groupBy: 'half' | 'paycheck' | 'month'): { start: ISODate; end: ISODate } {
+export function periodBounds(
+  d: ISODate,
+  splitDay: number,
+  groupBy: 'half' | 'paycheck' | 'month',
+): { start: ISODate; end: ISODate } {
   const x = fromISO(d);
   const y = x.getFullYear();
   const m = x.getMonth();
@@ -260,7 +350,14 @@ export function periodBounds(d: ISODate, splitDay: number, groupBy: 'half' | 'pa
   return { start: dateInMonth(y, m, splitDay + 1), end: last };
 }
 
-function buildPeriods(events: ForecastEvent[], start: number, from: ISODate, to: ISODate, splitDay: number, groupBy: 'half' | 'paycheck' | 'month'): Period[] {
+function buildPeriods(
+  events: ForecastEvent[],
+  start: number,
+  from: ISODate,
+  to: ISODate,
+  splitDay: number,
+  groupBy: 'half' | 'paycheck' | 'month',
+): Period[] {
   const periods: Period[] = [];
   if (groupBy === 'paycheck') {
     const paydays = events.filter((e) => e.type === 'income').map((e) => e.date);
@@ -282,9 +379,9 @@ function buildPeriods(events: ForecastEvent[], start: number, from: ISODate, to:
     const b = periodBounds(cursor, splitDay, groupBy);
     const end = b.end < to ? b.end : to;
     const p = summarize(events, cursor, end, bal, first);
-    p.start = b.start;
-    p.end = b.end;
-    p.label = groupBy === 'month' ? monthLabel(b.start) : `${short(b.start)} to ${fromISO(b.end).getDate()}`;
+    p.start = cursor;
+    p.end = end;
+    p.label = groupBy === 'month' ? monthLabel(b.start) : `${short(cursor)} to ${fromISO(end).getDate()}`;
     periods.push(p);
     bal = p.endBalance;
     cursor = addDays(b.end, 1);
@@ -295,8 +392,8 @@ function buildPeriods(events: ForecastEvent[], start: number, from: ISODate, to:
 
 function summarize(events: ForecastEvent[], from: ISODate, to: ISODate, startBalance: number, isCurrent: boolean): Period {
   const inRange = events.filter((e) => e.date >= from && e.date <= to);
-  const moneyIn = inRange.filter((e) => e.amount > 0).reduce((a, e) => a + e.amount, 0);
-  const moneyOut = -inRange.filter((e) => e.amount < 0).reduce((a, e) => a + e.amount, 0);
+  const moneyIn = total(inRange.filter((e) => e.amount > 0).map((e) => e.amount));
+  const moneyOut = -total(inRange.filter((e) => e.amount < 0).map((e) => e.amount));
   return {
     label: '',
     start: from,

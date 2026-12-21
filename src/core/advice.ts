@@ -1,3 +1,4 @@
+import { cents, dollars, total } from './money';
 import { addMonths, type ISODate } from './dates';
 import { nextDueDate, plannedCardPayment } from './forecast';
 import type { KeepwiseData, Loan } from './types';
@@ -18,7 +19,7 @@ export function savingsRate(data: KeepwiseData): number {
 }
 
 export function savingsTotal(data: KeepwiseData): number {
-  return data.savings.accounts.reduce((a, s) => a + s.balance, 0);
+  return total(data.savings.accounts.map((a) => a.balance));
 }
 
 /**
@@ -28,6 +29,7 @@ export function savingsTotal(data: KeepwiseData): number {
  */
 export function suggestUse(data: KeepwiseData, amount: number, todayISO: ISODate): { items: Suggestion[]; skipped: string[] } {
   const rate = savingsRate(data);
+  const strategy = data.settings.strategy ?? 'interest';
   const targets: Suggestion[] = [];
   const skipped: string[] = [];
 
@@ -39,45 +41,86 @@ export function suggestUse(data: KeepwiseData, amount: number, todayISO: ISODate
       if (c.fullBalance > 0) skipped.push(`${c.name} is already being paid in full.`);
       continue;
     }
-    if (apr <= rate) {
-      skipped.push(promo ? `${c.name} is skipped: its ${apr}% promo runs to ${monthYear(c.promoUntil!)}.` : `${c.name} costs less than your savings earns.`);
+    if (apr <= rate && strategy !== 'custom' && strategy !== 'smallest') {
+      skipped.push(
+        promo
+          ? `${c.name} is skipped: its ${apr}% promo runs to ${monthYear(c.promoUntil!)}.`
+          : `${c.name} costs less than your savings earns.`,
+      );
       continue;
     }
-    targets.push({ targetType: 'card', targetId: c.id, name: `${c.name}, extra payment`, why: `${apr}% card interest is the most expensive money you owe.`, amount: 0, max: left, rate: apr });
+    targets.push({
+      targetType: 'card',
+      targetId: c.id,
+      name: `${c.name}, extra payment`,
+      why: `${apr}% APR · beyond your planned payment.`,
+      amount: 0,
+      max: left,
+      rate: apr,
+    });
   }
 
   for (const l of data.loans) {
     if (l.balance <= 0) continue;
-    if (l.apr <= rate) {
+    if (l.apr <= rate && strategy !== 'custom' && strategy !== 'smallest') {
       skipped.push(`${l.name} at ${l.apr}% costs less than your savings earns (${rate}%).`);
       continue;
     }
-    const sooner = monthsSaved(l, 840);
-    targets.push({ targetType: 'loan', targetId: l.id, name: `${l.name}, extra payment`, why: `${l.apr}% loan beats ${rate}% savings.${sooner > 0 ? ' Pays it off sooner.' : ''}`, amount: 0, max: l.balance, rate: l.apr });
+
+    targets.push({
+      targetType: 'loan',
+      targetId: l.id,
+      name: `${l.name}, extra payment`,
+      why: `${l.apr}% APR · extra principal.`,
+      amount: 0,
+      max: l.balance,
+      rate: l.apr,
+    });
   }
 
-  targets.sort((a, b) => b.rate - a.rate);
+  targets.sort((a, b) => (strategy === 'smallest' ? a.max - b.max : b.rate - a.rate));
 
   const ef = data.savings.goals.find((g) => /emergency/i.test(g.name));
   const efGap = ef ? Math.max(0, ef.target - ef.saved) : Math.max(0, data.settings.emergencyGoal - savingsTotal(data));
   if (efGap > 0) {
-    // A starter emergency fund comes before anything but card interest.
-    const efTarget: Suggestion = { targetType: ef ? 'goal' : 'savings', targetId: ef?.id ?? 'savings', name: 'Emergency fund', why: `Builds a cushion toward your ${money(ef?.target ?? data.settings.emergencyGoal)} goal.`, amount: 0, max: efGap, rate: rate };
-    const firstNonCard = targets.findIndex((t) => t.targetType !== 'card');
-    targets.splice(firstNonCard === -1 ? targets.length : firstNonCard + 1, 0, efTarget);
+    const efTarget: Suggestion = {
+      targetType: ef ? 'goal' : 'savings',
+      targetId: ef?.id ?? 'savings',
+      name: 'Emergency fund',
+      why: `Builds a cushion toward your ${money(ef?.target ?? data.settings.emergencyGoal)} goal.`,
+      amount: 0,
+      max: efGap,
+      rate: rate,
+    };
+    if (strategy === 'emergency') targets.unshift(efTarget);
+    else targets.push(efTarget);
   }
-  const acct = data.savings.accounts[0];
-  targets.push({ targetType: 'savings', targetId: acct?.id ?? 'savings', name: acct?.name ?? 'Savings', why: rate > 0 ? `Earns ${rate}%.` : 'Kept for later.', amount: 0, max: Number.MAX_SAFE_INTEGER, rate });
-
-  // Fill in order, leaving a third for the next target when there is one, so the split is easy to see and change.
-  let left = Math.floor(amount);
-  targets.forEach((t, i) => {
-    if (left <= 0) return;
-    const share = i < targets.length - 1 && targets.length > 1 ? Math.ceil((left * 0.63) / 10) * 10 : left;
-    t.amount = Math.min(t.max, share, left);
-    left -= t.amount;
+  const acct = data.savings.accounts.find((a) => a.apr === rate);
+  targets.push({
+    targetType: 'savings',
+    targetId: acct?.id ?? 'savings',
+    name: acct?.name ?? 'Savings',
+    why: rate > 0 ? `Earns ${rate}%.` : 'Kept for later.',
+    amount: 0,
+    max: Number.MAX_SAFE_INTEGER,
+    rate,
   });
-  return { items: targets.filter((t) => t.amount > 0 || t.targetType !== 'savings'), skipped };
+
+  if (strategy === 'custom') {
+    const rank = (t: Suggestion) => {
+      const index = data.settings.priority?.indexOf(t.name) ?? -1;
+      return index < 0 ? Infinity : index;
+    };
+    targets.sort((a, b) => rank(a) - rank(b));
+  }
+  let left = cents(amount);
+  targets.forEach((t, i) => {
+    const budget = strategy === 'balanced' ? Math.ceil(left / (targets.length - i)) : left;
+    const allocated = Math.min(cents(t.max), budget);
+    t.amount = dollars(allocated);
+    left -= allocated;
+  });
+  return { items: targets, skipped };
 }
 
 /** Months sooner a loan ends if you pay `extra` once now. */

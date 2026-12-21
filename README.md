@@ -22,8 +22,10 @@ one number: **how much is safe to use today.**
 - **Where extra money goes:** suggestions ranked by interest rate, so higher-cost debt gets
   paid first and savings get what's left.
 - **Share with family:** send the current number to your family from your phone's share sheet.
-- **Private by design:** your data stays on your phone and backs up to your own iCloud or
-  Google Drive. No Keepwise account, no Keepwise server.
+- **Private by design.** Your plans stay on this device. Export an unencrypted copy to your own drive when needed. No Keepwise account or server.
+- **Household plans.** Keep separate checking accounts, record completed transfers and reconcile individual payments.
+- **Try a purchase.** Compare balances and low points before saving a purchase or deposit.
+- **Shared folders.** Invite family members through OneDrive, Google Drive or iCloud Drive. In a compatible desktop browser, choose a synced folder in Share plan, save a revision and check for updates. Elsewhere, use the system file picker. Review and import a copy as a new account. There is no automatic cross-device merge.
 - **Bank linking (optional, later):** for people who want balances filled in automatically.
 
 - **Backup and Excel:** save a backup file and an Excel workbook (Summary, Bills, Cards,
@@ -31,7 +33,7 @@ one number: **how much is safe to use today.**
 
 ## Status
 
-Version 0.1, the first working build. See [docs/BUILDING.md](docs/BUILDING.md) to get the
+See the [interactive screen studies](docs/mockups.html) and [Windows Store build notes](docs/STORE.md). See [docs/BUILDING.md](docs/BUILDING.md) to get the
 Android app, the Windows installer or the web version from the cloud builds.
 
 ## Tech
@@ -40,7 +42,7 @@ Android app, the Windows installer or the web version from the cloud builds.
 - Windows desktop: the web build wrapped with [Tauri](https://tauri.app) (small installer, uses
   the Edge WebView2 already on Windows)
 - The forecast engine (`src/core`) is plain TypeScript with unit tests, shared by every platform
-- Data is stored on the device; backups are a JSON file plus an Excel workbook
+- SQLite on native phones and IndexedDB on web and Windows store versioned snapshots. The legacy plan is validated on migration. A JSON backup includes all accounts. Excel covers the active account.
 - Optional bank link later: a small ASP.NET Core service with Plaid
 
 ## Run it yourself
@@ -48,7 +50,11 @@ Android app, the Windows installer or the web version from the cloud builds.
 ```bash
 npm install
 npm run web          # in a browser
-npm test             # forecast engine tests
+npm test             # financial domain and backup tests
+npm run lint
+npm run typecheck
+npm run build:web
+node tests/web.cjs   # Windows Edge or installed Playwright Chromium
 npm run desktop:dev  # Windows desktop window (needs Rust)
 ```
 
