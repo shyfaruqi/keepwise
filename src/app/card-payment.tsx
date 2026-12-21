@@ -13,7 +13,9 @@ import { C, money, parseMoney } from '../ui/theme';
 export default function CardPayment() {
   const params = useLocalSearchParams<{ id?: string; key?: string }>();
   const { data, forecast, update, todayISO } = useStore();
-  const ev = params.key ? forecast.events.find((e) => e.key === params.key) : undefined;
+  const ev = params.key
+    ? forecast.events.find((e) => e.key === params.key)
+    : forecast.events.find((e) => e.type === 'card' && e.refId === params.id && !e.estimate);
   const id = params.id ?? ev?.refId;
   const card = data.cards.find((c) => c.id === id);
   const due = ev?.due ?? (card ? nextDueDate(card.dueDay, todayISO) : todayISO);

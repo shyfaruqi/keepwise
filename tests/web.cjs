@@ -66,6 +66,7 @@ const { pathToFileURL } = require('node:url');
     await text('$300').waitFor();
     await p.reload();
     await text('$1,100').waitFor();
+    await text('$300').waitFor();
     await shot('daily');
     await p.setViewportSize({ width: 1280, height: 850 });
     await p
@@ -89,6 +90,7 @@ const { pathToFileURL } = require('node:url');
     await text('Import account').click();
     await text('Confirm my plan').click();
     await p.getByText('Checking (copy)').last().waitFor();
+    await text('Safe to spend').waitFor();
     await p.reload();
     await text('$1,100').waitFor();
     // Use two independent windows sharing the same test database.
@@ -156,6 +158,12 @@ const { pathToFileURL } = require('node:url');
     );
     assert.equal(afterErase.previous, null);
     assert.equal(JSON.parse(afterErase.body).accounts.length, 1);
+    await text('Add bill').click();
+    await text('Electricity').click();
+    await p.getByLabel('Amount', { exact: true }).fill('180');
+    await p.getByText(/live preview/i).waitFor();
+    await text('Back').click();
+    await text('Start with my balance').waitFor();
     assert.deepEqual(errors, []);
     console.log('Mockups, demo isolation, setup, bill, preview, payments, restart, desktop, sharing and calendar passed.');
   } catch (e) {

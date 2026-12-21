@@ -30,7 +30,9 @@ function createStore() {
   let cachedDate = '';
   let forecast = buildForecast(actual.accounts[0], date);
   function snapshot() {
-    const portfolio = demo ?? draft ?? actual;
+    // Only surface a new balance after the database acknowledges its revision.
+    // Keep the draft private for retries and for composing queued edits.
+    const portfolio = demo ?? actual;
     const data = portfolio.accounts[portfolio.active];
     if (cached !== data || cachedDate !== date) {
       forecast = buildForecast(data, date);
@@ -41,8 +43,10 @@ function createStore() {
       ready: loaded,
       saving: busy,
       failure,
+      unsaved: !!draft,
       reminderError,
       recoverable: !!previous,
+      recoverFile,
       portfolio,
       data,
       forecast,
@@ -142,7 +146,7 @@ function createStore() {
     }
   }
   function change(fn: (p: Portfolio) => Portfolio) {
-    if (!loaded) return;
+    if (!loaded || failure) return;
     const current = demo ?? draft ?? actual;
     const next = fn(current);
     if (next === current) return;
@@ -155,6 +159,7 @@ function createStore() {
     change(() => refresh(p));
   }
   function erase() {
+    if (failure) return;
     if (!demo) purge = true;
     restore(single());
   }
@@ -165,6 +170,12 @@ function createStore() {
     failure = '';
     if (loaded) void save();
     else void load();
+  }
+  function recoverFile(portfolio: Portfolio) {
+    if (loaded || busy) return;
+    loaded = true;
+    failure = '';
+    restore(portfolio);
   }
   function recover() {
     if (!previous || busy) return;
