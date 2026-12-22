@@ -3,11 +3,11 @@ import { buildForecast, incomeAmountOn, interestCost } from '../forecast';
 import { occurrences, shiftForWeekend } from '../schedule';
 import { sampleData } from '../sample';
 import { suggestUse, loanEndDate } from '../advice';
-import type { KeepwiseData } from '../types';
+import type { MirvaData } from '../types';
 
 const TODAY = '2026-12-19'; // a Saturday
 
-function sample(): KeepwiseData {
+function sample(): MirvaData {
   const d = sampleData(TODAY);
   d.balance.asOf = '2026-12-19T14:40:00';
   return d;

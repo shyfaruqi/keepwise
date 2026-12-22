@@ -28,5 +28,5 @@ export async function commit(revision: number, body: string, purge = false) {
     body,
     revision,
   );
-  if (!result.changes) throw new Error('Plan changed elsewhere. Reopen Keepwise before editing.');
+  if (!result.changes) throw new Error('Plan changed elsewhere. Reopen Mirva before editing.');
 }

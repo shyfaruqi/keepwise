@@ -120,9 +120,9 @@ export default function CardPayment() {
         big
       />
       <View style={{ gap: 8 }}>
-        <T weight="medium">Included in your last Keepwise balance?</T>
+        <T weight="medium">Included in your last Mirva balance?</T>
         <Segmented
-          label="Included in your last Keepwise balance?"
+          label="Included in your last Mirva balance?"
           value={cleared}
           onChange={setCleared}
           options={[

@@ -41,7 +41,7 @@ export function schedule(p: Portfolio, today: string) {
         date.setHours(9);
         if (date.getTime() > Date.now())
           await Notifications.scheduleNotificationAsync({
-            content: { title: 'Keepwise', body: [...body].join(' ') },
+            content: { title: 'Mirva', body: [...body].join(' ') },
             trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date, channelId: 'plan' },
           });
       }

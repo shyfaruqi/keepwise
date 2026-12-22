@@ -9,7 +9,7 @@ function transact(change?: (row: Snapshot) => Snapshot): Promise<Snapshot> {
     const request = indexedDB.open('keepwise', 1);
     request.onupgradeneeded = () => request.result.createObjectStore('plans');
     request.onerror = () => reject(request.error);
-    request.onblocked = () => reject(new Error('Close other Keepwise windows and retry.'));
+    request.onblocked = () => reject(new Error('Close other Mirva windows and retry.'));
     request.onsuccess = () => {
       const db = request.result;
       const tx = db.transaction('plans', change ? 'readwrite' : 'readonly');

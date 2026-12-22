@@ -4,7 +4,7 @@ import { backupJson } from '../core/exporter';
 import { rollForward } from '../core/actions';
 import { decode } from '../core/schema';
 import { fmtDay, toISO } from '../core/dates';
-import type { KeepwiseData } from '../core/types';
+import type { MirvaData } from '../core/types';
 import { pickTextFile, saveFile } from '../lib/files';
 import { canConnect, connect, type Folder } from '../lib/folder';
 import { useStore } from '../state/store';
@@ -16,10 +16,10 @@ export default function SharePlan() {
   const { data, forecast: f, change, todayISO, demo } = useStore();
   const [folder, setFolder] = useState<Folder>();
   const [files, setFiles] = useState<string[]>([]);
-  const [preview, setPreview] = useState<KeepwiseData>();
+  const [preview, setPreview] = useState<MirvaData>();
   const [status, setStatus] = useState('');
   const summary =
-    'Keepwise · ' +
+    'Mirva · ' +
     (data.reviewed && toISO(new Date(data.balance.asOf)) === todayISO ? 'Available' : 'Estimate') +
     ' ' +
     money(f.safeToUse) +
@@ -71,7 +71,7 @@ export default function SharePlan() {
         <Btn
           title="Export this plan"
           kind="secondary"
-          onPress={() => run(() => saveFile('Keepwise-' + todayISO + '.json', backupJson(data), 'application/json'))}
+          onPress={() => run(() => saveFile('Mirva-' + todayISO + '.json', backupJson(data), 'application/json'))}
         />
         <Btn
           title="Import a copy"
@@ -121,7 +121,7 @@ export default function SharePlan() {
                 {files.map((name) => (
                   <Row
                     key={name}
-                    label={name.slice(9, 28)}
+                    label={name.slice(name.indexOf('-') + 1).slice(0, 19)}
                     sub="Review revision"
                     onPress={() =>
                       run(async () => {

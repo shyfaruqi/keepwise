@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Keepwise · Screen studies</title>
+  <title>Mirva · Screen studies</title>
   <style>
     * {
       box-sizing: border-box;
@@ -337,7 +337,7 @@
   </style>
   <main>
     <header>
-      <h1>Keepwise <small> / Screen studies</small></h1>
+      <h1><img src="../assets/brand/Mirva-dark.svg" height="42" alt="Mirva" style="vertical-align:middle"> <small> / Screen studies</small></h1>
       <p>Choose a workflow to compare screens</p>
       <select aria-label="Platform" id="os">
         <option>iOS</option>
@@ -518,7 +518,7 @@
       document.querySelector('section').innerHTML =
         phone(
           `
- <div class="top">◒ &nbsp; Joint checking ⌄ <button onclick="focusCard(2)">Share ↗</button></div>
+ <div class="top"><img src="../assets/brand/Mirva-icon.svg" height="28" alt="Mirva"> Joint checking ⌄ <button onclick="focusCard(2)">Share ↗</button></div>
  <div><div class="label">Safe to spend</div><h3>$1,340<span style="color:#929d94;font-size:28px">.00</span></h3><p>Until <b>Friday, Jan 8</b> · Updated 9:38 AM</p></div>
  <div><div class="key">Checking <strong>$4,200</strong></div><div class="track"><i></i><i></i><i></i></div><div class="key"><span class="mint">$1,340 free</span><b>$2,180 bills</b><span>$680 held</span></div></div>
  <div class="actions"><button onclick="show('Reconcile')">Update balance</button><button onclick="show('Try a purchase')">Try a purchase</button></div>` +
@@ -599,7 +599,7 @@
       if (name === 'Daily') return daily();
       document.querySelector('section').innerHTML =
         name === 'Windows'
-          ? '<article class="desktop"><div><h2>Keepwise</h2>' +
+          ? '<article class="desktop"><div><h2><img src="../assets/brand/Mirva-dark.svg" width="130" alt="Mirva"></h2>' +
             rows('Today;Calendar;Plan;Goals;Settings') +
             '</div><div><h2>Today</h2><p>Safe to spend</p><h3>$1,340</h3>' +
             rows(groups.Daily[0][2]) +
@@ -609,7 +609,7 @@
           : groups[name]
               .map(
                 ([title, hero, list, cta]) =>
-                  '<article><small>KEEPWISE &nbsp; / &nbsp; ' +
+                  '<article><small>MIRVA &nbsp; / &nbsp; ' +
                   name.toUpperCase() +
                   '</small><h2>' +
                   title +

@@ -13,8 +13,8 @@ export async function connect(): Promise<Folder> {
     name: directory.name,
     async list() {
       const names: string[] = [];
-      for await (const name of directory.keys()) if (/^Keepwise-.*\.json$/.test(name)) names.push(name);
-      return names.sort().reverse();
+      for await (const name of directory.keys()) if (/^(?:Mirva|Keepwise)-.*\.json$/.test(name)) names.push(name);
+      return names.sort((a, b) => b.slice(b.indexOf('-') + 1).localeCompare(a.slice(a.indexOf('-') + 1)));
     },
     async read(name) {
       const handle = await directory.getFileHandle(name);
@@ -22,7 +22,7 @@ export async function connect(): Promise<Folder> {
     },
     async write(body) {
       // An independent file per revision avoids last-writer-wins across offline devices.
-      const name = 'Keepwise-' + new Date().toISOString().replaceAll(':', '-') + '-' + crypto.randomUUID() + '.json';
+      const name = 'Mirva-' + new Date().toISOString().replaceAll(':', '-') + '-' + crypto.randomUUID() + '.json';
       const file = await directory.getFileHandle(name, { create: true });
       const writer = await file.createWritable();
       await writer.write(body);

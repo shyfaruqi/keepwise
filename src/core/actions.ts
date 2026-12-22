@@ -4,18 +4,18 @@ import { total } from './money';
 import { toISO, addDays, type ISODate } from './dates';
 import { savingsTotal } from './advice';
 import { occurrences } from './schedule';
-import type { CreditCard, KeepwiseData, LedgerEntry, Loan, Payment, PaymentKind, TargetType } from './types';
+import type { CreditCard, MirvaData, LedgerEntry, Loan, Payment, PaymentKind, TargetType } from './types';
 
 let counter = 0;
 export const newId = (prefix = 'id') => `${prefix}-${Date.now().toString(36)}-${(counter++).toString(36)}`;
 
-const clone = (d: KeepwiseData): KeepwiseData => JSON.parse(JSON.stringify(d));
+const clone = (d: MirvaData): MirvaData => JSON.parse(JSON.stringify(d));
 
-function log(d: KeepwiseData, e: Omit<LedgerEntry, 'id'>) {
+function log(d: MirvaData, e: Omit<LedgerEntry, 'id'>) {
   d.ledger.push({ id: newId('l'), ...e });
 }
 
-export function setBalance(data: KeepwiseData, amount: number, todayISO: ISODate, clearedPending: string[]): KeepwiseData {
+export function setBalance(data: MirvaData, amount: number, todayISO: ISODate, clearedPending: string[]): MirvaData {
   const d = clone(rollForward(data, todayISO));
   const prev = d.balance.amount;
   d.balance = { amount, asOf: toISO(new Date()) === todayISO ? new Date().toISOString() : todayISO + 'T12:00:00' };
@@ -32,7 +32,7 @@ export function setBalance(data: KeepwiseData, amount: number, todayISO: ISODate
 }
 
 export function markPaid(
-  data: KeepwiseData,
+  data: MirvaData,
   p: {
     targetType: TargetType;
     targetId: string;
@@ -43,7 +43,7 @@ export function markPaid(
     kind?: PaymentKind;
     label: string;
   },
-): KeepwiseData {
+): MirvaData {
   const d = clone(data);
   const key = paymentKey(p.targetType, p.targetId, p.dueDate);
   const existing = d.obligations?.find((e) => e.key === key);
@@ -116,7 +116,7 @@ export function applyLoanPayment(l: Loan, amount: number) {
 }
 
 /** Autopay loan payments that came due since we last looked count down by themselves. */
-export function rollForward(data: KeepwiseData, todayISO: ISODate): KeepwiseData {
+export function rollForward(data: MirvaData, todayISO: ISODate): MirvaData {
   let changed = false;
   const d = clone(data);
   const start = d.trackedFrom ?? addDays(toISO(new Date(d.balance.asOf)), 1);
@@ -158,14 +158,14 @@ export function rollForward(data: KeepwiseData, todayISO: ISODate): KeepwiseData
   return changed ? d : data;
 }
 
-export function addOneTime(data: KeepwiseData, name: string, amount: number, date: ISODate): KeepwiseData {
+export function addOneTime(data: MirvaData, name: string, amount: number, date: ISODate): MirvaData {
   const d = clone(data);
   d.oneTimes.push({ id: newId('o'), name, amount, date });
   return d;
 }
 
 type Collection = 'bills' | 'cards' | 'loans' | 'incomes' | 'oneTimes';
-export function upsert<K extends Collection>(data: KeepwiseData, key: K, item: KeepwiseData[K][number]): KeepwiseData {
+export function upsert<K extends Collection>(data: MirvaData, key: K, item: MirvaData[K][number]): MirvaData {
   const d = clone(data);
   const list = d[key] as { id: string }[];
   const i = list.findIndex((x) => x.id === (item as { id: string }).id);
@@ -174,7 +174,7 @@ export function upsert<K extends Collection>(data: KeepwiseData, key: K, item: K
   return d;
 }
 
-export function remove(data: KeepwiseData, key: Collection, id: string): KeepwiseData {
+export function remove(data: MirvaData, key: Collection, id: string): MirvaData {
   const d = clone(data);
   (d[key] as { id: string }[]) = (d[key] as { id: string }[]).filter((x) => x.id !== id);
   // Deleting a schedule must never cancel a pending bank debit.
@@ -183,10 +183,10 @@ export function remove(data: KeepwiseData, key: Collection, id: string): Keepwis
 
 /** Record money you moved to cards, loans or savings from Use my free money. */
 export function recordUse(
-  data: KeepwiseData,
+  data: MirvaData,
   items: { targetType: 'card' | 'loan' | 'goal' | 'savings'; targetId: string; name: string; amount: number }[],
   todayISO: ISODate,
-): KeepwiseData {
+): MirvaData {
   const d = clone(data);
   if (!d.savings.accounts.length && items.some((i) => ['goal', 'savings'].includes(i.targetType) && i.amount > 0)) {
     d.savings.accounts.push({ id: newId('s'), name: 'Savings', balance: 0, apr: 0 });

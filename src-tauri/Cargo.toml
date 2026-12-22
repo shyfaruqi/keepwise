@@ -1,17 +1,17 @@
 [package]
-name = "keepwise"
+name = "mirva"
 version = "0.1.0"
-description = "Keepwise desktop app"
-authors = ["The Keepwise Authors"]
+description = "Mirva desktop app"
+authors = ["The Mirva Authors"]
 license = "Apache-2.0"
-repository = "https://github.com/shyfaruqi/keepwise"
+repository = "https://github.com/shyfaruqi/mirva"
 edition = "2024"
 rust-version = "1.92"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
 [lib]
-name = "keepwise_lib"
+name = "mirva_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]

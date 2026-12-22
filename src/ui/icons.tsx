@@ -1,4 +1,4 @@
-import Svg, { Circle, Path } from 'react-native-svg';
+import Svg, { Circle, G, Path } from 'react-native-svg';
 import { C } from './theme';
 
 const PATHS: Record<string, string> = {
@@ -20,7 +20,17 @@ const PATHS: Record<string, string> = {
 
 export type IconName = keyof typeof PATHS;
 
-export function Icon({ name, size = 22, color = C.text, stroke = 1.8 }: { name: IconName; size?: number; color?: string; stroke?: number }) {
+export function Icon({
+  name,
+  size = 22,
+  color = C.text,
+  stroke = 1.8,
+}: {
+  name: IconName;
+  size?: number;
+  color?: string;
+  stroke?: number;
+}) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" accessibilityElementsHidden importantForAccessibility="no">
       <Path d={PATHS[name]} stroke={color} strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round" />
@@ -28,12 +38,27 @@ export function Icon({ name, size = 22, color = C.text, stroke = 1.8 }: { name: 
   );
 }
 
+/** Native rendering of assets/brand/Mirva-dark.svg. */
 export function Logo({ size = 32 }: { size?: number }) {
   return (
-    <Svg width={size} height={size} viewBox="0 0 100 100" accessibilityLabel="Keepwise">
-      <Circle cx={50} cy={50} r={48} fill="#1A1B1B" stroke="#FFFEFA" strokeWidth={2.4} />
-      <Path fill="#FAF7EF" d="M43 21A29 29 0 0 0 43 79Z M48 52A27 27 0 0 1 75 79H48Z" />
-      <Path fill="#D9B783" d="M48 48A27 27 0 0 1 75 21Z" />
+    <Svg width={size * 3.29} height={size} viewBox="0 0 329 100" accessibilityLabel="Mirva" accessibilityRole="image">
+      <G id="jewel">
+        <Circle cx="50" cy="50" r="48" fill="#1A1B1B" stroke="#FFFEFA" strokeWidth="2.4" />
+        <Path fill="#FAF7EF" d="M17 42L30 26L50 53L70 26L83 42L50 79L65 42L50 62L35 42L50 79Z" />
+        <Path fill="#D9B783" d="M38 29L50 19L62 29L50 45Z" />
+      </G>
+      <G transform="translate(122 21)" fillRule="evenodd" strokeLinejoin="round">
+        <G fill="#FAF7EF">
+          <Path transform="translate(0)" d="M0 57V0H8L30 40L52 0H60V57H53V12L31.5 51H28.5L7 12V57Z" />
+          <Path transform="translate(72)" d="M0 16H7V57H0ZM-1 4A4.5 4.5 0 1 1 8 4A4.5 4.5 0 1 1 -1 4Z" />
+          <Path transform="translate(90)" d="M0 16H7V24C10 18 15 14.5 23 15V22C13 21 7 27 7 37V57H0Z" />
+          <Path transform="translate(117)" d="M0 16H7.7L21 49L34.3 16H42L24.6 57H17.4Z" />
+          <Path
+            transform="translate(161)"
+            d="M41 16V57H34V50C31 55 26 58 19 58C8 58 0 49 0 36.5S8 15 19 15C26 15 31 18 34 23V16ZM34 36.5C34 27.5 28.5 21.5 20.5 21.5S7 27.5 7 36.5S12.5 51.5 20.5 51.5S34 45.5 34 36.5Z"
+          />
+        </G>
+      </G>
     </Svg>
   );
 }

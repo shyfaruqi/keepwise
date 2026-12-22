@@ -1,8 +1,8 @@
 # Windows Store packaging
 
-Keepwise embeds the exported web app in the Tauri executable. It runs offline with the system WebView2 runtime. No hosted website is required. This package does not bundle a fixed WebView2 runtime. Test on a clean Windows machine with WebView2 before submission.
+Mirva embeds the exported web app in the Tauri executable. It runs offline with the system WebView2 runtime. No hosted website is required. This package does not bundle a fixed WebView2 runtime. Test on a clean Windows machine with WebView2 before submission.
 
-The Windows build produces an unsigned x64 MSIX alongside the existing installers. Without configuration, CI uses Keepwise.Test for validation only. Never submit the test package.
+The Windows build produces an unsigned x64 MSIX alongside the existing installers. Without configuration, CI uses Mirva.Test for validation only. Never submit the test package.
 
 1. Reserve the product in the publisher's own Microsoft Partner Center account.
 2. Copy Package/Identity/Name, Package/Identity/Publisher and Package/Properties/PublisherDisplayName from Product identity to the GitHub Actions repository variables STORE_IDENTITY, STORE_PUBLISHER and STORE_DISPLAY_NAME respectively. These are manifest values, not sign-in credentials.

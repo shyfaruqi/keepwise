@@ -1,9 +1,9 @@
 import { addDays, addMonths, daysBetween, fromISO, type ISODate, toISO } from './dates';
 import { nextDueDate } from './forecast';
-import { defaultSettings, type KeepwiseData, type LedgerEntry } from './types';
+import { defaultSettings, type MirvaData, type LedgerEntry } from './types';
 
 /** Example household used for "Try it with sample data" and in tests. Matches the design mockup. */
-export function sampleData(todayISO: ISODate): KeepwiseData {
+export function sampleData(todayISO: ISODate): MirvaData {
   const amexDue = nextDueDate(20, todayISO);
   const payments =
     daysBetween(todayISO, amexDue) <= 7

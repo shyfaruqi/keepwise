@@ -23,9 +23,9 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Build for the /keepwise/ path
+      - name: Build for the /mirva/ path
         run: |
-          node -e "const f='app.json';const a=require('./'+f);a.expo.experiments={...a.expo.experiments,baseUrl:'/keepwise'};require('fs').writeFileSync(f,JSON.stringify(a,null,2))"
+          node -e "const f='app.json';const a=require('./'+f);a.expo.experiments={...a.expo.experiments,baseUrl:'/mirva'};require('fs').writeFileSync(f,JSON.stringify(a,null,2))"
           npx expo export -p web
           cp dist/index.html dist/404.html
       - uses: actions/upload-pages-artifact@v3

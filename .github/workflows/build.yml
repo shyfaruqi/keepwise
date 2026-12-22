@@ -37,7 +37,7 @@ jobs:
         run: ./gradlew assembleRelease --no-daemon
       - uses: actions/upload-artifact@v4
         with:
-          name: keepwise-android-apk
+          name: mirva-android-apk
           path: android/app/build/outputs/apk/release/*.apk
           retention-days: 30
 
@@ -69,7 +69,7 @@ jobs:
           else { ./packaging/windows.ps1 -TestIdentity }
       - uses: actions/upload-artifact@v4
         with:
-          name: keepwise-windows-installer
+          name: mirva-windows-installer
           path: |
             src-tauri/target/msix/*.msix
             src-tauri/target/release/bundle/msi/*.msi

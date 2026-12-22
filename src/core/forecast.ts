@@ -1,7 +1,7 @@
 import { cents, dollars, total } from './money';
 import { addDays, dateInMonth, fromISO, type ISODate, toISO } from './dates';
 import { shiftedOccurrences, occurrences } from './schedule';
-import type { CreditCard, Income, KeepwiseData, Payment, TargetType } from './types';
+import type { CreditCard, Income, MirvaData, Payment, TargetType } from './types';
 
 export interface ForecastEvent {
   key: string;
@@ -42,7 +42,7 @@ export interface Forecast {
   pending: number;
   /** Autopay bills and paychecks that happened since you last updated your balance. */
   assumed: number;
-  /** What Keepwise starts the projection from. */
+  /** What Mirva starts the projection from. */
   start: number;
   events: ForecastEvent[];
   lowest: { amount: number; date: ISODate };
@@ -115,7 +115,7 @@ function paidMap(payments: Payment[]) {
 }
 
 /** Every scheduled money movement in a window, before paid items are removed. */
-export function scheduledEvents(data: KeepwiseData, from: ISODate, to: ISODate): RawEvent[] {
+export function scheduledEvents(data: MirvaData, from: ISODate, to: ISODate): RawEvent[] {
   if (to < from) return [];
   const ev: RawEvent[] = [];
   const base = { overdue: false, autopay: false, estimate: false };
@@ -229,7 +229,7 @@ export function scheduledEvents(data: KeepwiseData, from: ISODate, to: ISODate):
   return ev;
 }
 
-export function buildForecast(data: KeepwiseData, todayISO: ISODate): Forecast {
+export function buildForecast(data: MirvaData, todayISO: ISODate): Forecast {
   const s = data.settings;
   const horizonEnd = addDays(todayISO, s.horizonDays - 1);
   const asOfDate = toISO(new Date(data.balance.asOf));

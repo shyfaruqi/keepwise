@@ -9,9 +9,9 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 if ($TestIdentity) {
-    $Identity = 'Keepwise.Test'
-    $Publisher = 'CN=KeepwiseTest'
-    $DisplayName = 'Keepwise Test'
+    $Identity = 'Mirva.Test'
+    $Publisher = 'CN=MirvaTest'
+    $DisplayName = 'Mirva Test'
 }
 if (!$Identity -or !$Publisher -or !$DisplayName) { throw 'Set the three Partner Center product identity variables.' }
 if ($Version -notmatch '^\d+\.\d+\.\d+\.0$') { throw 'Use a four-part version ending in zero.' }
@@ -29,15 +29,15 @@ foreach ($icon in 'StoreLogo','Square44x44Logo','Square150x150Logo') {
   IgnorableNamespaces="uap rescap">
   <Identity Name="" Publisher="" Version="" ProcessorArchitecture="x64" />
   <Properties>
-    <DisplayName>Keepwise</DisplayName>
+    <DisplayName>Mirva</DisplayName>
     <PublisherDisplayName>Publisher</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
   </Properties>
   <Dependencies><TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.19041.0" MaxVersionTested="10.0.26100.0" /></Dependencies>
   <Resources><Resource Language="en-us" /></Resources>
   <Applications>
-    <Application Id="Keepwise" Executable="keepwise.exe" EntryPoint="Windows.FullTrustApplication">
-      <uap:VisualElements DisplayName="Keepwise" Description="Plan household spending and bills offline"
+    <Application Id="Mirva" Executable="mirva.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements DisplayName="Mirva" Description="Plan household spending and bills offline"
         BackgroundColor="#121313" Square150x150Logo="Assets\Square150x150Logo.png" Square44x44Logo="Assets\Square44x44Logo.png" />
     </Application>
   </Applications>
@@ -50,7 +50,7 @@ $manifest.Package.Identity.SetAttribute('Version',$Version)
 $manifest.Package.Properties.PublisherDisplayName = $DisplayName
 $manifest.Save("$stage/AppxManifest.xml")
 if ($ManifestOnly) { Write-Output $stage; return }
-Copy-Item -LiteralPath "$root/src-tauri/target/release/keepwise.exe" -Destination $stage
+Copy-Item -LiteralPath "$root/src-tauri/target/release/mirva.exe" -Destination $stage
 $tool = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\makeappx.exe" | Sort-Object FullName -Descending | Select-Object -First 1
 if (!$tool) { throw 'Windows SDK MakeAppx.exe is required.' }
 & $tool.FullName pack /d $stage /p "$out/$Identity-$Version-x64.msix" /o

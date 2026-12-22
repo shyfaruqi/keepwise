@@ -142,7 +142,7 @@ export default function IncomeScreen() {
         <T weight="medium">When does my check go up?</T>
         <T muted size={13} style={{ marginTop: 4 }}>
           Social Security tax stops once your pay for the year passes the wage cap ($184,500 in 2026, $192,300 in 2027), so your
-          take-home goes up for the rest of the year and drops back on January 1. Add both as pay changes and Keepwise handles the
+          take-home goes up for the rest of the year and drops back on January 1. Add both as pay changes and Mirva handles the
           rest.
         </T>
       </Card>

@@ -66,8 +66,8 @@ export default function History() {
       <H2>Export</H2>
       <Card>
         <View style={{ gap: 10 }}>
-          <Btn kind="secondary" title="Spreadsheet (CSV)" onPress={() => saveFile(`Keepwise history ${todayISO}.csv`, historyCsv(data), 'text/csv')} />
-          <Btn kind="secondary" title="Excel workbook (.xlsx)" onPress={() => saveFile(`Keepwise ${todayISO}.xlsx`, buildWorkbook(data), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')} />
+          <Btn kind="secondary" title="Spreadsheet (CSV)" onPress={() => saveFile(`Mirva history ${todayISO}.csv`, historyCsv(data), 'text/csv')} />
+          <Btn kind="secondary" title="Excel workbook (.xlsx)" onPress={() => saveFile(`Mirva ${todayISO}.xlsx`, buildWorkbook(data), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')} />
         </View>
         <T muted size={12} style={{ marginTop: 10 }}>History stays on this device and in your backups.</T>
       </Card>

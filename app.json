@@ -1,14 +1,14 @@
 {
   "expo": {
-    "name": "Keepwise",
-    "slug": "keepwise",
+    "name": "Mirva",
+    "slug": "mirva",
     "version": "0.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "app.keepwise",
+      "bundleIdentifier": "app.mirva",
       "config": {
         "usesNonExemptEncryption": false
       }
@@ -21,13 +21,13 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "app.keepwise"
+      "package": "app.mirva"
     },
     "web": {
       "favicon": "./assets/favicon.png",
       "output": "single",
-      "name": "Keepwise",
-      "shortName": "Keepwise",
+      "name": "Mirva",
+      "shortName": "Mirva",
       "themeColor": "#121313",
       "backgroundColor": "#121313"
     },
@@ -48,7 +48,7 @@
         }
       ]
     ],
-    "scheme": "keepwise",
+    "scheme": "mirva",
     "backgroundColor": "#121313",
     "experiments": {
       "typedRoutes": false

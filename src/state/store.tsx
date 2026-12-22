@@ -8,7 +8,7 @@ import { today } from '../core/dates';
 import { buildForecast } from '../core/forecast';
 import { decode, portfolioSchema, type Portfolio } from '../core/schema';
 import { sampleData } from '../core/sample';
-import type { KeepwiseData } from '../core/types';
+import type { MirvaData } from '../core/types';
 import { commit, readPlan } from './database';
 import { schedule } from './reminders';
 
@@ -26,7 +26,7 @@ function createStore() {
   let reminderError = '';
   let date = today();
   let demo: Portfolio | undefined;
-  let cached: KeepwiseData | undefined;
+  let cached: MirvaData | undefined;
   let cachedDate = '';
   let forecast = buildForecast(actual.accounts[0], date);
   function snapshot() {
@@ -163,7 +163,7 @@ function createStore() {
     if (!demo) purge = true;
     restore(single());
   }
-  function update(fn: (d: KeepwiseData, t: string) => KeepwiseData) {
+  function update(fn: (d: MirvaData, t: string) => MirvaData) {
     change((p) => ({ ...p, accounts: p.accounts.map((a, i) => (i === p.active ? fn(a, date) : a)) }));
   }
   function retry() {

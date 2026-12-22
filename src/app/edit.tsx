@@ -8,7 +8,7 @@ import { buildForecast } from '../core/forecast';
 import { validMoney } from '../core/money';
 import { occurrences } from '../core/schedule';
 import { addDays } from '../core/dates';
-import type { Bill, Cadence, CardPlan, CreditCard, Income, KeepwiseData, Loan, SavingsAccount, SavingsGoal } from '../core/types';
+import type { Bill, Cadence, CardPlan, CreditCard, Income, MirvaData, Loan, SavingsAccount, SavingsGoal } from '../core/types';
 import { useStore } from '../state/store';
 import { Btn, Card, Field, Pill, Screen, Segmented, T, Toggle, useWide, H2, Row } from '../ui/kit';
 import { money, parseMoney } from '../ui/theme';
@@ -439,7 +439,7 @@ function cadence(v: Record<string, string>): Cadence {
 
 const clampDay = (n: number) => Math.max(1, Math.min(31, Math.round(n) || 1));
 
-function findExisting(d: KeepwiseData, k: Kind, id?: string) {
+function findExisting(d: MirvaData, k: Kind, id?: string) {
   if (!id) return undefined;
   const list = {
     bill: d.bills,

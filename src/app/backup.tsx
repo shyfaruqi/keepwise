@@ -21,9 +21,9 @@ export default function Backup() {
 
   const backup = async () => {
     try {
-      await saveFile(`Keepwise backup ${todayISO}.json`, backupJson(portfolio), 'application/json');
+      await saveFile(`Mirva backup ${todayISO}.json`, backupJson(portfolio), 'application/json');
       await saveFile(
-        `Keepwise ${todayISO}.xlsx`,
+        `Mirva ${todayISO}.xlsx`,
         buildWorkbook(data),
         'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
       );
@@ -35,7 +35,7 @@ export default function Backup() {
   const excel = async () => {
     try {
       await saveFile(
-        `Keepwise ${todayISO}.xlsx`,
+        `Mirva ${todayISO}.xlsx`,
         buildWorkbook(data),
         'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
       );
@@ -51,7 +51,7 @@ export default function Backup() {
       setPreview(decode(text));
       setMsg(null);
     } catch {
-      setMsg({ ok: false, text: 'Could not read a valid Keepwise backup. Your current plan is unchanged.' });
+      setMsg({ ok: false, text: 'Could not read a valid Mirva backup. Your current plan is unchanged.' });
     }
   };
 
@@ -88,7 +88,7 @@ export default function Backup() {
       <Card>
         <H2>Restore</H2>
         <T muted size={13} style={{ marginBottom: 12 }}>
-          Pick a Keepwise backup file (.json). Review the contents before replacing all accounts.
+          Pick a Mirva backup file (.json). Review the contents before replacing all accounts.
         </T>
         <Btn kind="secondary" title="Restore from a backup" onPress={restore} />
       </Card>
