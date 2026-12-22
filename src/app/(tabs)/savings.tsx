@@ -120,7 +120,7 @@ export default function Savings() {
         ))}
         {data.savings.accounts.length === 0 ? (
           <T muted size={13}>
-            Add your savings account so Keepwise can compare its rate with your loans.
+            Add your savings account so Mirva can compare its rate with your loans.
           </T>
         ) : null}
       </Card>

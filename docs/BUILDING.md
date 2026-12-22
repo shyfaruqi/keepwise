@@ -1,4 +1,4 @@
-# Building Keepwise in the cloud
+# Building Mirva in the cloud
 
 Every pull request and every push to `main` builds the apps on GitHub's servers. Nothing needs
 to be installed on your computer.
@@ -6,16 +6,16 @@ to be installed on your computer.
 | App | Workflow | What you get | Setup needed |
 |---|---|---|---|
 | Checks | **Check** | Lint, typecheck, tests, web build and browser checks | None |
-| Android | **Build apps → Android** | `keepwise-android-apk` (install on any Android phone) | None |
-| Windows | **Build apps → Windows** | `keepwise-windows-installer` (`.msi`, `.exe` and [MSIX](STORE.md)) | None |
+| Android | **Build apps → Android** | `mirva-android-apk` (install on any Android phone) | None |
+| Windows | **Build apps → Windows** | `mirva-windows-installer` (`.msi`, `.exe` and [MSIX](STORE.md)) | None |
 | iPhone | **Build iPhone app (EAS)** | A build on expo.dev you can install with TestFlight or ad hoc | Apple Developer account, Expo account, `EXPO_TOKEN` secret |
-| Web | **Publish web app** | The app at `https://<user>.github.io/keepwise/` | Turn on GitHub Pages |
+| Web | **Publish web app** | The app at `https://<user>.github.io/mirva/` | Turn on GitHub Pages |
 
 ## Getting the Android and Windows apps
 
 1. Open the repository on GitHub and go to **Actions**.
 2. Click the latest **Build apps** run (green check).
-3. Scroll to **Artifacts** and download `keepwise-android-apk` or `keepwise-windows-installer`.
+3. Scroll to **Artifacts** and download `mirva-android-apk` or `mirva-windows-installer`.
 4. Unzip it.
    - **Android:** copy the `.apk` to your phone and open it. Allow "install unknown apps" when asked.
    - **Windows:** run the `.exe` or `.msi`. Windows SmartScreen may warn that the publisher is

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { fromISO, toISO } from './dates';
-import type { KeepwiseData } from './types';
+import type { MirvaData } from './types';
 
 const date = z
   .string()
@@ -24,7 +24,7 @@ const target = z.enum(['bill', 'card', 'income', 'oneTime', 'loan']);
 const plan = z.enum(['minimum', 'full', 'statement', 'custom']);
 const list = <T extends { id: string }>(item: z.ZodType<T>) =>
   z.array(item).refine((xs) => new Set(xs.map((x) => x.id)).size === xs.length);
-export const schema: z.ZodType<KeepwiseData> = z.object({
+export const schema: z.ZodType<MirvaData> = z.object({
   version: z.literal(1),
   reviewed: flag.optional(),
   accountName: text.optional(),
@@ -130,8 +130,13 @@ export const portfolioSchema = z
   .object({ version: z.literal(2), active: z.int().nonnegative(), accounts: z.array(schema).min(1) })
   .refine((p) => p.active < p.accounts.length);
 export type Portfolio = z.infer<typeof portfolioSchema>;
-export function decode(raw: string): Portfolio {
+export function unwrapBackup(raw: string): unknown {
   const parsed = JSON.parse(raw);
-  const data = parsed?.app === 'keepwise' ? parsed.data : parsed;
-  return portfolioSchema.parse(data?.version === 1 ? { version: 2, active: 0, accounts: [data] } : data);
+  return parsed?.app === 'mirva' || parsed?.app === 'keepwise' ? parsed.data : parsed;
+}
+
+export function decode(raw: string): Portfolio {
+  const data = unwrapBackup(raw);
+  const legacy = typeof data === 'object' && data !== null && 'version' in data && data.version === 1;
+  return portfolioSchema.parse(legacy ? { version: 2, active: 0, accounts: [data] } : data);
 }

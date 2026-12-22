@@ -58,10 +58,7 @@ export default function Today() {
   ) : (
     <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-        <Logo size={30} />
-        <T size={18} weight="semibold">
-          Keepwise
-        </T>
+        <Logo size={34} />
       </View>
       <View style={{ flexDirection: 'row', gap: 8 }}>
         <IconBtn icon="plus" label="Add bill" onPress={addBill} />

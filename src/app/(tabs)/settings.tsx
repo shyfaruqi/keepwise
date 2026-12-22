@@ -23,9 +23,9 @@ export default function Settings() {
       router.replace('/');
     };
     if (Platform.OS === 'web') {
-      if (window.confirm('Erase everything in Keepwise on this device? Your backup files are not touched.')) doIt();
+      if (window.confirm('Erase everything in Mirva on this device? Your backup files are not touched.')) doIt();
     } else {
-      Alert.alert('Erase everything?', 'This clears Keepwise on this device. Your backup files are not touched.', [
+      Alert.alert('Erase everything?', 'This clears Mirva on this device. Your backup files are not touched.', [
         { text: 'Cancel', style: 'cancel' },
         { text: 'Erase', style: 'destructive', onPress: doIt },
       ]);
@@ -170,7 +170,7 @@ export default function Settings() {
           last
         />
         <T muted size={12} style={{ marginTop: 6 }}>
-          Open Keepwise to refresh reminders as your forecast advances.
+          Open Mirva to refresh reminders as your forecast advances.
         </T>
       </Card>
 
@@ -195,7 +195,7 @@ export default function Settings() {
       <Card pad={14}>
         <H2>Privacy</H2>
         <T muted size={13}>
-          Keepwise keeps your data on this device. Nothing is sent anywhere unless you save or share a file.
+          Mirva keeps your data on this device. Nothing is sent anywhere unless you save or share a file.
         </T>
         <Row
           label="Erase everything"
@@ -210,7 +210,7 @@ export default function Settings() {
         />
       </Card>
       <T muted size={12} style={{ textAlign: 'center' }}>
-        Keepwise 0.1 · Open source, Apache 2.0 · Guidance, not financial advice
+        Mirva 0.1 · Open source, Apache 2.0 · Guidance, not financial advice
       </T>
     </Screen>
   );

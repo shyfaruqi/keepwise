@@ -1,9 +1,9 @@
 import { newId } from './actions';
 import { total } from './money';
 import type { Portfolio } from './schema';
-import { emptyData, type KeepwiseData } from './types';
+import { emptyData, type MirvaData } from './types';
 
-export function single(data: KeepwiseData = emptyData()): Portfolio {
+export function single(data: MirvaData = emptyData()): Portfolio {
   return { version: 2, active: 0, accounts: [data] };
 }
 export function transfer(p: Portfolio, to: number, amount: number, date: string): Portfolio {

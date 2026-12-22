@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { unzipSync, strFromU8 } from 'fflate';
 import { buildWorkbook, backupJson, parseBackup, workbookSheets } from '../exporter';
+import { decode } from '../schema';
 import { sampleData } from '../sample';
 
 describe('exports', () => {
@@ -14,7 +15,15 @@ describe('exports', () => {
   it('round-trips the JSON backup', () => {
     expect(parseBackup(backupJson(data))).toEqual(data);
   });
+  it('writes Mirva backups and reads original Keepwise exports', () => {
+    expect(JSON.parse(backupJson(data)).app).toBe('mirva');
+    const old = JSON.stringify({ app: 'keepwise', data });
+    expect(parseBackup(old)).toEqual(data);
+    expect(decode(old).accounts).toEqual([data]);
+    const portfolio = { version: 2, active: 0, accounts: [data] };
+    expect(decode(JSON.stringify({ app: 'keepwise', data: portfolio }))).toEqual(portfolio);
+  });
   it('refuses a file that is not a backup', () => {
-    expect(() => parseBackup('{"hello":1}')).toThrow(/not a Keepwise backup/);
+    expect(() => parseBackup('{"hello":1}')).toThrow(/not a Mirva backup/);
   });
 });

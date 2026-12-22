@@ -85,9 +85,9 @@ export default function MarkPaid() {
         </View>
       </View>
       <View style={{ gap: 8 }}>
-        <T weight="medium">Included in your last Keepwise balance?</T>
+        <T weight="medium">Included in your last Mirva balance?</T>
         <Segmented
-          label="Included in your last Keepwise balance?"
+          label="Included in your last Mirva balance?"
           value={cleared}
           onChange={setCleared}
           options={[
@@ -98,7 +98,7 @@ export default function MarkPaid() {
       </View>
       <Note title="Never counted twice">
         {cleared === 'no'
-          ? `Keepwise takes ${money(paid)} off your ${money(forecast.start)} now, so you'll see ${money(balanceNow)} until it clears.`
+          ? `Mirva takes ${money(paid)} off your ${money(forecast.start)} now, so you'll see ${money(balanceNow)} until it clears.`
           : `The last balance includes this payment. Any remaining amount stays due.`}
       </Note>
     </Screen>

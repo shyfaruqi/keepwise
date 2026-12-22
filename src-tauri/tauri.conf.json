@@ -1,8 +1,8 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
-  "productName": "Keepwise",
+  "productName": "Mirva",
   "version": "0.1.0",
-  "identifier": "app.keepwise.desktop",
+  "identifier": "app.mirva.desktop",
   "build": {
     "frontendDist": "../dist",
     "devUrl": "http://localhost:8081",
@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "Keepwise",
+        "title": "Mirva",
         "width": 1280,
         "height": 860,
         "minWidth": 420,
@@ -39,8 +39,8 @@
       "icons/icon.icns",
       "icons/icon.ico"
     ],
-    "publisher": "The Keepwise Authors",
-    "copyright": "Copyright 2026 The Keepwise Authors. Apache-2.0.",
+    "publisher": "The Mirva Authors",
+    "copyright": "Copyright 2026 The Mirva Authors. Apache-2.0.",
     "shortDescription": "Know how much you can safely spend, after every bill is covered.",
     "windows": {
       "webviewInstallMode": {

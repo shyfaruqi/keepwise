@@ -1,12 +1,12 @@
-import { schema, type Portfolio } from './schema';
+import { schema, unwrapBackup, type Portfolio } from './schema';
 import { savingsTotal } from './advice';
 import { periodBounds, plannedCardPayment } from './forecast';
 import { cadenceLabel } from './schedule';
-import type { KeepwiseData } from './types';
+import type { MirvaData } from './types';
 import { buildXlsx, type Sheet, toCsv } from './xlsx';
 
 /** The workbook saved with every backup: one tab per kind of thing, plus a summary. */
-export function workbookSheets(data: KeepwiseData): Sheet[] {
+export function workbookSheets(data: MirvaData): Sheet[] {
   const halves = new Map<string, { start: string; end: string; moneyIn: number; moneyOut: number; putToWork: number }>();
   for (const e of data.ledger) {
     if (e.kind === 'balance') continue;
@@ -118,24 +118,22 @@ export function workbookSheets(data: KeepwiseData): Sheet[] {
   ];
 }
 
-export function buildWorkbook(data: KeepwiseData): Uint8Array {
+export function buildWorkbook(data: MirvaData): Uint8Array {
   return buildXlsx(workbookSheets(data));
 }
 
-export function historyCsv(data: KeepwiseData): string {
+export function historyCsv(data: MirvaData): string {
   const sheet = workbookSheets(data).find((s) => s.name === 'History')!;
   return toCsv(sheet.rows);
 }
 
 /** The real backup: everything, as JSON. Restore always uses this, never the spreadsheet. */
-export function backupJson(data: KeepwiseData | Portfolio): string {
-  return JSON.stringify({ app: 'keepwise', exportedAt: new Date().toISOString(), data }, null, 2);
+export function backupJson(data: MirvaData | Portfolio): string {
+  return JSON.stringify({ app: 'mirva', exportedAt: new Date().toISOString(), data }, null, 2);
 }
 
-export function parseBackup(text: string): KeepwiseData {
-  const parsed = JSON.parse(text);
-  const data = parsed?.app === 'keepwise' ? parsed.data : parsed;
-  const result = schema.safeParse(data);
-  if (!result.success) throw new Error('This file is not a Keepwise backup.');
+export function parseBackup(text: string): MirvaData {
+  const result = schema.safeParse(unwrapBackup(text));
+  if (!result.success) throw new Error('This file is not a Mirva backup.');
   return result.data;
 }

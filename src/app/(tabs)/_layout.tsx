@@ -38,10 +38,7 @@ function Sidebar({ state }: BarProps) {
       }}
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, paddingBottom: 18 }}>
-        <Logo size={30} />
-        <T size={20} weight="bold">
-          Keepwise
-        </T>
+        <Logo size={34} />
       </View>
       {state.routes.map((r, i) => {
         const tab = TABS.find((t) => t.name === r.name);

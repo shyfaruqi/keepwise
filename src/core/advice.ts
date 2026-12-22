@@ -1,7 +1,7 @@
 import { cents, dollars, total } from './money';
 import { addMonths, type ISODate } from './dates';
 import { nextDueDate, plannedCardPayment } from './forecast';
-import type { KeepwiseData, Loan } from './types';
+import type { MirvaData, Loan } from './types';
 
 export interface Suggestion {
   targetType: 'card' | 'loan' | 'goal' | 'savings';
@@ -14,11 +14,11 @@ export interface Suggestion {
 }
 
 /** The interest rate your savings earns: the best rate among your savings accounts. */
-export function savingsRate(data: KeepwiseData): number {
+export function savingsRate(data: MirvaData): number {
   return data.savings.accounts.reduce((m, a) => Math.max(m, a.apr), 0);
 }
 
-export function savingsTotal(data: KeepwiseData): number {
+export function savingsTotal(data: MirvaData): number {
   return total(data.savings.accounts.map((a) => a.balance));
 }
 
@@ -27,7 +27,7 @@ export function savingsTotal(data: KeepwiseData): number {
  * cards with interest (beyond what's already planned), loans that cost more than savings earns,
  * the emergency fund until it reaches its goal, then savings.
  */
-export function suggestUse(data: KeepwiseData, amount: number, todayISO: ISODate): { items: Suggestion[]; skipped: string[] } {
+export function suggestUse(data: MirvaData, amount: number, todayISO: ISODate): { items: Suggestion[]; skipped: string[] } {
   const rate = savingsRate(data);
   const strategy = data.settings.strategy ?? 'interest';
   const targets: Suggestion[] = [];

@@ -91,7 +91,7 @@ export interface Payment {
   dueDate: ISODate;
   amount: number;
   paidOn: ISODate;
-  /** True once it shows in your bank balance. Until then Keepwise subtracts it for you. */
+  /** True once it shows in your bank balance. Until then Mirva subtracts it for you. */
   cleared: boolean;
   kind: PaymentKind;
   label?: string;
@@ -152,7 +152,7 @@ export interface Settings {
   appLock: boolean;
 }
 
-export interface KeepwiseData {
+export interface MirvaData {
   version: 1;
   reviewed?: boolean;
   accountName?: string;
@@ -183,7 +183,7 @@ export const defaultSettings: Settings = {
   appLock: false,
 };
 
-export function emptyData(): KeepwiseData {
+export function emptyData(): MirvaData {
   return {
     version: 1,
     balance: { amount: 0, asOf: new Date().toISOString() },
