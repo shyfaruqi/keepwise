@@ -22,19 +22,19 @@ def capture(name):
 
 
 def find(label, scroll=False):
-    for attempt in range(10):
+    for attempt in range(16 if scroll else 10):
         time.sleep(1)
         adb("shell", "uiautomator", "dump", "/sdcard/screen.xml")
         tree = ET.fromstring(adb("exec-out", "cat", "/sdcard/screen.xml"))
         matches = []
         for node in tree.iter("node"):
-            if any(node.get(attr, "").split(",")[0].strip() == label
+            if any(label in map(str.strip, node.get(attr, "").split(","))
                    for attr in ("text", "content-desc")):
                 x, y, right, bottom = map(int, re.findall(r"\d+", node.get("bounds")))
                 matches.append(((x + right) // 2, (y + bottom) // 2))
         if matches:
             return max(matches, key=lambda center: center[1])
-        if scroll and attempt in (2, 5, 8):
+        if scroll and attempt % 2 == 1:
             adb("shell", "input", "swipe", "500", "1650", "500", "500", "400")
     raise AssertionError(f"Missing {label}")
 
