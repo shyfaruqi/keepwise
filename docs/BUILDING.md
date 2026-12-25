@@ -22,8 +22,20 @@ to be installed on your computer.
    - **Windows:** run the `.exe` or `.msi`. Windows SmartScreen may warn that the publisher is
      unknown, because the installer is not code-signed yet. Click **More info → Run anyway**.
 
-The Android build is signed with a test key, which is fine for your own phones. Publishing to
-Google Play needs a real upload key (EAS can create and store one).
+The APK uses a test key. For Google Play, download `mirva-android-unsigned-aab`
+from a verified main build and unzip it. Keep the upload key outside the repo
+and use the same key for future releases. Increase `expo.android.versionCode`
+in app.json before uploading another release. With JDK 17, use these commands
+and enter passwords only at the local prompt.
+
+```sh
+jarsigner -keystore /path/to/upload.p12 -signedjar Mirva.aab app-release.aab mirva-upload
+jarsigner -verify -verbose -certs Mirva.aab
+java -jar bundletool.jar validate --bundle=Mirva.aab
+```
+
+Check the signing certificate against Play Console before uploading. Google
+Play App Signing manages the separate key used on distributed APKs.
 
 ## iOS Simulator on a Mac
 

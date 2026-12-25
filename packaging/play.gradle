@@ -1,0 +1,11 @@
+// Expo's generated release build uses the debug keystore for test APKs.
+// Only the separate Play build uses this init script. Sign the AAB off-runner.
+gradle.beforeProject { project ->
+    if (project.path == ':app') {
+        project.pluginManager.withPlugin('com.android.application') {
+            project.androidComponents.finalizeDsl { android ->
+                android.buildTypes.getByName('release').signingConfig = null
+            }
+        }
+    }
+}
