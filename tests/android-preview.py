@@ -61,5 +61,5 @@ try:
     find("Privacy policy", scroll=True)
 except Exception:
     capture("failure")
-    print(adb("logcat", "-b", "crash", "-d").decode(errors="replace")[-3000:])
+    print(adb("logcat", "-b", "crash", "-d").decode(errors="replace")[:12000])
     raise
