@@ -198,12 +198,16 @@ export default function Settings() {
         <T muted size={13}>
           Mirva saves your plan locally. Device backups may include it. Exported files are unencrypted.
         </T>
-        {Platform.OS === 'android' && (
+        {(Platform.OS === 'android' || Platform.OS === 'ios') && (
           <Row
             label="Privacy policy"
             sub="Read how Mirva uses and protects your data"
             onPress={() =>
-              openURL('https://github.com/shyfaruqi/mirva/blob/main/PRIVACY-ANDROID.md').catch(() =>
+              openURL(
+                Platform.OS === 'ios'
+                  ? 'https://github.com/shyfaruqi/mirva/blob/main/PRIVACY-IOS.md'
+                  : 'https://github.com/shyfaruqi/mirva/blob/main/PRIVACY-ANDROID.md',
+              ).catch(() =>
                 Alert.alert('Could not open the privacy policy', 'Check that a web browser is available and try again.')
               )
             }

@@ -44,6 +44,8 @@
     "start": "expo start",
     "android": "expo start --android",
     "ios": "expo start --ios",
+    "ios:prepare": "expo prebuild --platform ios --no-install && pod install --project-directory=ios",
+    "ios:xcode": "npm run ios:prepare && open ios/Mirva.xcworkspace",
     "web": "expo start --web",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",

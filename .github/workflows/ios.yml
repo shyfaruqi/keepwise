@@ -25,8 +25,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx expo prebuild --platform ios --no-install
-      - run: pod install --project-directory=ios
+      - run: npm run ios:prepare
       - name: Compile release for iOS Simulator
         run: |
           xcodebuild -quiet -workspace ios/Mirva.xcworkspace -scheme Mirva \

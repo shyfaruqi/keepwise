@@ -1,4 +1,9 @@
-# Building Mirva in the cloud
+# Building Mirva
+
+For an App Store release on your own Mac, follow the [Xcode guide](IOS.md).
+It uses your Apple Developer team and requires no Expo account.
+
+## Cloud builds
 
 Every pull request and every push to `main` builds the apps on GitHub's servers. Nothing needs
 to be installed on your computer.
