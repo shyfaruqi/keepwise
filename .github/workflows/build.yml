@@ -40,6 +40,22 @@ jobs:
           name: mirva-android-apk
           path: android/app/build/outputs/apk/release/*.apk
           retention-days: 30
+      - name: Build an unsigned Play bundle without the APK test key
+        working-directory: android
+        run: |
+          ./gradlew :app:bundleRelease --no-daemon --init-script ../packaging/play.gradle
+          bundle=app/build/outputs/bundle/release/app-release.aab
+          unzip -tq "$bundle"
+          if unzip -Z1 "$bundle" | grep -Ei '^META-INF/[^/]+\.(SF|RSA|DSA|EC)$'; then
+            echo "::error::Unexpected signature in the Play bundle"
+            exit 1
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mirva-android-unsigned-aab
+          path: android/app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+          retention-days: 14
 
   windows:
     name: Windows (installer)
