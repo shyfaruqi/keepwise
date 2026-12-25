@@ -57,6 +57,45 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+  android-preview:
+    name: Android release smoke test
+    needs: android
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: mirva-android-apk
+          path: apk
+      - name: Start a disposable Android phone
+        run: |
+          sudo chown "$(whoami)" /dev/kvm
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
+          image="system-images;android-35;google_apis;x86_64"
+          sdkmanager --install "emulator" "$image"
+          echo no | avdmanager create avd -n mirva -k "$image" --device pixel_6
+          "$ANDROID_HOME/emulator/emulator" -avd mirva -no-window -no-boot-anim \
+            -gpu swiftshader -noaudio -no-snapshot -camera-back none > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          timeout 300 bash -c 'until adb shell getprop sys.boot_completed 2>/dev/null | grep -q 1; do sleep 3; done' || {
+            tail -50 "$RUNNER_TEMP/emulator.log"
+            exit 1
+          }
+      - name: Exercise the sample plan and capture native screens
+        run: |
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          adb shell input keyevent 82
+          adb install apk/*.apk
+          python3 tests/android-preview.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mirva-android-screens
+          path: android-screens/*.png
+          retention-days: 14
+
   windows:
     name: Windows (installer)
     runs-on: windows-latest

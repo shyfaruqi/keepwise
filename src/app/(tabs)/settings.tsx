@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { openURL } from 'expo-linking';
 import { request, supported } from '../../state/reminders';
 import { router } from 'expo-router';
 import { Alert, Platform, Pressable, View } from 'react-native';
@@ -195,8 +196,20 @@ export default function Settings() {
       <Card pad={14}>
         <H2>Privacy</H2>
         <T muted size={13}>
-          Mirva keeps your data on this device. Nothing is sent anywhere unless you save or share a file.
+          Mirva saves your plan locally. Device backups may include it. Exported files are unencrypted.
         </T>
+        {Platform.OS === 'android' && (
+          <Row
+            label="Privacy policy"
+            sub="Read how Mirva uses and protects your data"
+            onPress={() =>
+              openURL('https://github.com/shyfaruqi/mirva/blob/main/PRIVACY-ANDROID.md').catch(() =>
+                Alert.alert('Could not open the privacy policy', 'Check that a web browser is available and try again.')
+              )
+            }
+            right={chevron}
+          />
+        )}
         <Row
           label="Erase everything"
           sub="Start over on this device"
